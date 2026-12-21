@@ -121,12 +121,16 @@ async fn open_view(
         .on_navigation(move |next| next.origin() == origin)
         .on_new_window(|_, _| NewWindowResponse::Deny)
         .on_permission_request(|_, _| PermissionResponse::Deny);
-    parent.add_child(
+    let view = parent.add_child(
         builder,
         LogicalPosition::new(0., 64.),
         LogicalSize::new(logical.width.max(1.), (logical.height - 64.).max(1.)),
     ).map_err(|e| e.to_string())?;
     *current.0.lock().map_err(|_| "État indisponible")? = Some((label, kind, canonical, true));
+    #[cfg(windows)]
+    install_game_accelerator(&view, &app);
+    #[cfg(not(windows))]
+    let _ = view;
     Ok(())
 }
 
@@ -196,12 +200,68 @@ fn navigate_view(app: AppHandle, caller: tauri::webview::Webview, current: State
     active(&app, &current)?.eval(script).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
-fn toggle_fullscreen(app: AppHandle, caller: tauri::webview::Webview) -> Result<(), String> {
-    authorized(&caller)?;
+fn toggle_main_fullscreen(app: &AppHandle) -> Result<(), String> {
     let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     let enabled = window.is_fullscreen().map_err(|e| e.to_string())?;
     window.set_fullscreen(!enabled).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn toggle_fullscreen(app: AppHandle, caller: tauri::webview::Webview) -> Result<(), String> {
+    authorized(&caller)?;
+    toggle_main_fullscreen(&app)
+}
+
+// F11 is a native accelerator, not an IPC command sent by untrusted content.
+// WM_KEYDOWN bit 30 is set on repeat; bit 31 is set on key release.
+#[cfg(any(windows, test))]
+fn first_f11_press(key: u32, lparam: i32) -> bool {
+    key == 0x7A && (lparam as u32 & 0xC000_0000) == 0
+}
+
+#[cfg(windows)]
+fn install_game_accelerator(view: &tauri::webview::Webview, app: &AppHandle) {
+    use webview2_com::{AcceleratorKeyPressedEventHandler, Microsoft::Web::WebView2::Win32::COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN};
+
+    let app = app.clone();
+    let label = view.label().to_owned();
+    // The controller owns the handler for the lifetime of this child WebView.
+    // It fires only for real keyboard input while this WebView is focused.
+    if let Err(error) = view.with_webview(move |platform| {
+        let handler = AcceleratorKeyPressedEventHandler::create(Box::new(move |_, args| {
+            let Some(args) = args else { return Ok(()); };
+            let mut key = 0;
+            let mut kind = COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN;
+            let mut lparam = 0;
+            unsafe {
+                args.VirtualKey(&mut key)?;
+                args.KeyEventKind(&mut kind)?;
+                if key != 0x7A || kind != COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN { return Ok(()); }
+                args.KeyEventLParam(&mut lparam)?;
+                // Release WebView2's synchronous input callback before resizing.
+                args.SetHandled(true)?;
+            }
+            if first_f11_press(key, lparam) {
+                let app_for_toggle = app.clone();
+                let label = label.clone();
+                let _ = app.run_on_main_thread(move || {
+                    let current = app_for_toggle.state::<CurrentView>();
+                    let is_active = current.0.lock().ok().is_some_and(|state|
+                        state.as_ref().is_some_and(|(active, _, _, visible)| *visible && active == &label));
+                    if is_active {
+                        let _ = toggle_main_fullscreen(&app_for_toggle);
+                    }
+                });
+            }
+            Ok(())
+        }));
+        let mut token = 0i64;
+        if let Err(error) = unsafe { platform.controller().add_AcceleratorKeyPressed(&handler, &mut token) } {
+            eprintln!("F11 natif indisponible : {error}");
+        }
+    }) {
+        eprintln!("F11 natif indisponible : {error}");
+    }
 }
 
 #[tauri::command]
@@ -328,6 +388,13 @@ fn main() {
 mod tests {
     use super::*;
     #[test]
+    fn f11_ignores_repeats_releases_and_other_keys() {
+        assert!(first_f11_press(0x7A, 1));
+        assert!(!first_f11_press(0x7A, 0x4000_0001));
+        assert!(!first_f11_press(0x7A, 0xC000_0001u32 as i32));
+        assert!(!first_f11_press(0x79, 1));
+    }
+    #[test]
     fn validates_service_urls() {
         assert!(valid_url("https://www.ravel.pathfinder2.fr/codex/", "codex").is_ok());
         assert!(valid_url("https://play.ravel.pathfinder2.fr/", "foundry").is_ok());
@@ -360,3 +427,4 @@ mod tests {
         assert_ne!(profile("codex"), profile("foundry"));
     }
 }
+

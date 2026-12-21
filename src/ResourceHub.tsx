@@ -19,7 +19,7 @@ function ResourceMark({ resource }: { resource: Resource }) {
 /** All six built-in tools remain available during play, independently of home pins. */
 export function GameResourceShortcuts({ official, prefs, onOpen }: Pick<Props, 'official' | 'prefs' | 'onOpen'>) {
   return <div className="game-resource-bar" role="group" aria-label="Raccourcis de ressources">
-    {gameResources(prefs, official).map(resource => <button key={resource.id} type="button" className="game-resource-button"
+    {gameResources(prefs, official).map(resource => <button key={resource.id} type="button" className="game-resource-button" data-resource={resource.id}
       title={'Ouvrir '+resource.name+' dans le navigateur'}
       aria-label={'Ouvrir '+resource.name+' dans le navigateur'}
       onClick={() => void onOpen(resource.url)}>
@@ -90,3 +90,4 @@ export default function Resources({ official, prefs, onChange, onOpen }: Props) 
     {notice && <p className="server-error" role="alert">{notice}</p>}
   </section>;
 }
+
