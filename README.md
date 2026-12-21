@@ -96,11 +96,11 @@ Le dépôt de publication est public. À ce jour, aucune release GitHub n'est pu
 | Branche | Version du code | État |
 | --- | --- | --- |
 | `main` | 0.2.0-alpha.2 | Alpha de référence, ZIP portable Windows |
-| `dev` | 0.3.0-alpha.1 | Installateur NSIS et ZIP portable, validation réelle à terminer |
+| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; installateur NSIS et ZIP portable à tester sur Windows |
 
 Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
 
-Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) prévoit, sur `dev`, la production d'un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
+Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) prévoit la production d'un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
