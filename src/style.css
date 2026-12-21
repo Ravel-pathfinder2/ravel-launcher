@@ -138,3 +138,11 @@ button.startup-reveal:focus-visible{outline:none}.startup-skip{position:absolute
 .diagnostic-panel .server-actions{margin-top:15px}.diagnostic-panel .server-actions button{font-size:13px;padding:10px 13px}
 .diagnostic-report{display:grid;gap:6px;font-size:12px;margin-top:16px}.diagnostic-report textarea{display:block;width:100%;resize:vertical;font:12px/1.5 monospace;padding:12px;background:#101112;border:1px solid var(--codex-border);border-radius:5px;color:var(--codex-text)}.diagnostic-notice{margin:10px 0 0;font-size:12px}
 @media(max-width:950px){.diagnostic-facts{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+
+/* Keep the native 64px toolbar usable at the minimum window width. */
+.game-toolbar{box-sizing:border-box;height:64px;min-height:64px;overflow-x:auto;overflow-y:hidden;gap:6px;padding-inline:8px}
+.game-toolbar .game-title{flex:1 1 0;min-width:0}
+.game-resource-bar{flex-shrink:0;gap:4px;padding-inline:5px}
+.game-toolbar button.game-resource-button{flex:0 0 34px;width:34px;height:36px}
+.game-resource-button .resource-mark{width:26px;height:26px;flex-basis:26px}
+.game-toolbar>button{padding-inline:8px;font-size:12px}

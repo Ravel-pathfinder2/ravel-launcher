@@ -8,7 +8,7 @@ use tauri::{
 static VIEW_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Default)]
-struct CurrentView(Mutex<Option<(String, String)>>);
+struct CurrentView(Mutex<Option<(String, String, String, bool)>>);
 
 fn authorized(caller: &tauri::webview::Webview) -> Result<(), String> {
     if caller.label() != "main" {
@@ -53,12 +53,12 @@ async fn open_resource(caller: tauri::webview::Webview, url: String) -> Result<(
 
 fn close_current(app: &AppHandle, current: &CurrentView) -> Result<(), String> {
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
-    if let Some((label, _)) = previous {
+    if let Some((label, _, _, _)) = previous {
         if let Some(webview) = app.get_webview(&label) {
             webview.close().map_err(|e| e.to_string())?;
         }
         let mut state = current.0.lock().map_err(|_| "État indisponible")?;
-        if state.as_ref().map(|(name, _)| name) == Some(&label) {
+        if state.as_ref().map(|(name, _, _, _)| name) == Some(&label) {
             *state = None;
         }
     }
@@ -76,7 +76,7 @@ fn restore_launcher_bounds(app: &AppHandle) -> Result<(), String> {
 
 fn resize_current(app: &AppHandle, current: &CurrentView) {
     let _ = restore_launcher_bounds(app);
-    let label = current.0.lock().ok().and_then(|state| state.as_ref().map(|(name, _)| name.clone()));
+    let label = current.0.lock().ok().and_then(|state| state.as_ref().filter(|(_, _, _, visible)| *visible).map(|(name, _, _, _)| name.clone()));
     let Some(label) = label else { return; };
     let (Some(window), Some(view)) = (app.get_window("main"), app.get_webview(&label)) else { return; };
     if let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) {
@@ -94,6 +94,19 @@ async fn open_view(
     authorized(&caller)?;
     let address = valid_url(&url, &kind)?;
     let origin = address.origin();
+    let canonical = address.to_string();
+    let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
+    if let Some((label, previous_kind, previous_url, false)) = previous {
+        if kind == "foundry" && previous_kind == kind && previous_url == canonical {
+            if let Some(view) = app.get_webview(&label) {
+                view.show().map_err(|e| e.to_string())?;
+                *current.0.lock().map_err(|_| "État indisponible")? =
+                    Some((label, kind, canonical, true));
+                resize_current(&app, &current);
+                return Ok(());
+            }
+        }
+    }
     close_current(&app, &current)?;
     let parent = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     let size = parent.inner_size().map_err(|e| e.to_string())?;
@@ -111,14 +124,27 @@ async fn open_view(
         LogicalPosition::new(0., 64.),
         LogicalSize::new(logical.width.max(1.), (logical.height - 64.).max(1.)),
     ).map_err(|e| e.to_string())?;
-    *current.0.lock().map_err(|_| "État indisponible")? = Some((label, kind));
+    *current.0.lock().map_err(|_| "État indisponible")? = Some((label, kind, canonical, true));
     Ok(())
 }
 
 #[tauri::command]
 fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<(), String> {
     authorized(&caller)?;
-    close_current(&app, &current)?;
+    let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
+    if let Some((label, kind, url, true)) = previous {
+        if kind == "foundry" {
+            if let Some(view) = app.get_webview(&label) {
+                view.hide().map_err(|e| e.to_string())?;
+                *current.0.lock().map_err(|_| "État indisponible")? =
+                    Some((label, kind, url, false));
+            } else {
+                close_current(&app, &current)?;
+            }
+        } else {
+            close_current(&app, &current)?;
+        }
+    }
     let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     if window.is_fullscreen().map_err(|e| e.to_string())? {
         window.set_fullscreen(false).map_err(|e| e.to_string())?;
@@ -130,7 +156,7 @@ fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_
 
 fn active(app: &AppHandle, current: &CurrentView) -> Result<tauri::webview::Webview, String> {
     let label = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().map(|(label, _)| label.clone()).ok_or("Aucune vue ouverte")?;
+        .as_ref().filter(|(_, _, _, visible)| *visible).map(|(label, _, _, _)| label.clone()).ok_or("Aucune vue ouverte")?;
     app.get_webview(&label).ok_or("Vue indisponible".into())
 }
 
