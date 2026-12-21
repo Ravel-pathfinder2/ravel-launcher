@@ -2,7 +2,7 @@
 
 ## Installateur Windows x64 (à valider)
 
-L'installateur NSIS natif de Tauri est généré seulement sur demande, avec une configuration dédiée : le build portable et macOS/Linux conservent leur configuration d'origine. Le design du launcher et l'identifiant `fr.ravel.launcher.tauri` sont inchangés.
+L'installateur NSIS natif de Tauri est généré avec une configuration dédiée, à partir du même binaire que l'EXE direct et le ZIP portables. macOS/Linux utilisent une configuration de packaging distincte. Le design du launcher et l'identifiant `fr.ravel.launcher.tauri` sont inchangés.
 
 - Installation pour le compte Windows courant ; pas d'élévation administrateur requise pour le launcher lui-même.
 - Français et anglais, icône officielle du projet, entrée de désinstallation Windows.
@@ -23,12 +23,12 @@ cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-win
 npm run package:installer:win
 ```
 
-Le script construit le frontend, puis le setup et le ZIP à partir du même build Tauri. Les quatre fichiers sont dans `release/`. `npm run package:win` reste disponible si seul le ZIP est souhaité.
+Le script construit le frontend, puis le setup, l’EXE portable et le ZIP à partir du même build Tauri. Les six fichiers (trois formats et leurs empreintes) sont dans `release/`. `npm run package:win` reste disponible pour les formats portables seuls.
 
 ### Checklist bloquant la publication
 
 - [ ] Compiler depuis le commit exact de publication.
-- [ ] Vérifier les deux empreintes SHA-256.
+- [ ] Vérifier les trois empreintes SHA-256.
 - [ ] Installer sur un compte Windows de test, sans droits admin.
 - [ ] Vérifier le chemin d'installation, le blason, le menu Démarrer et l'expérience FR/EN.
 - [ ] Vérifier le comportement avec et sans WebView2.
@@ -36,9 +36,9 @@ Le script construit le frontend, puis le setup et le ZIP à partir du même buil
 - [ ] Tester le profil, stockage sécurisé et persistance ; ne pas utiliser de données réelles.
 - [ ] Tester une mise à niveau par réinstallation, puis une désinstallation. Ne pas supprimer de données utilisateur ou d'accès stockés sans consentement.
 - [ ] Documenter les avertissements concernant l'absence de signature Authenticode ; ne jamais demander de désactiver les protections.
-- [ ] Valider le ZIP portable également.
+- [ ] Valider également l’EXE portable direct et le ZIP portable.
 
-La CI de développement compile aussi le setup sans téléverser les binaires sur les PR. Le pipeline de release crée un brouillon seulement après les tests et la compilation ; le mainteneur décide de la publication après cette checklist. Aucun runner hébergé n'est utilisé tant que le dépôt est privé. Les quatre fichiers de distribution temporaires sont limités ensemble à 100 Mio pour 24 h. Les signatures updater et Authenticode restent distinctes.
+La CI de développement compile aussi le setup sans téléverser les binaires sur les PR. Le pipeline de release crée un brouillon seulement après les tests et la compilation ; le mainteneur décide de la publication après cette checklist. Aucun runner hébergé n'est utilisé tant que le dépôt est privé. Les six fichiers Windows temporaires (trois formats et leurs empreintes) sont limités ensemble à 100 Mio pour 24 h. Les signatures updater et Authenticode restent distinctes.
 
 ## Vérification manuelle des nouvelles versions
 
@@ -61,4 +61,5 @@ Exigences avant activation :
 - Ne pas déclencher l'updater sur ZIP portable tant que son comportement n'a pas été validé. Ne pas livrer de binaire auto-mis-à-jour tant que la chaîne de confiance n'est pas opérationnelle.
 
 Références : [installateur Windows Tauri](https://v2.tauri.app/distribute/windows-installer/), [configuration Tauri](https://v2.tauri.app/reference/config/), [updater Tauri](https://v2.tauri.app/plugin/updater/).
+
 

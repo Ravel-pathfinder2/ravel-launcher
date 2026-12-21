@@ -8,31 +8,27 @@ Un numéro de version est partagé par package.json, package-lock.json, Cargo.to
 Les tags de publication sont de la forme `v0.3.0-alpha.2`, exactement alignés sur cette version.
 Ne jamais déplacer un tag de version publié ni substituer un ZIP provenant d'un autre commit.
 
-### Assets Windows x64
+### Fichiers à télécharger
 
-- `Ravel-Launcher-Tauri-<version>-windows-x64.zip` : application portable (un seul `Ravel-Launcher.exe`).
-- `Ravel-Launcher-Tauri-<version>-windows-x64.zip.sha256` : empreinte du ZIP.
-- À partir de 0.3.0-alpha.1 (après validation) : `Ravel-Launcher-Tauri-<version>-windows-x64-setup.exe` et son `.sha256` pour l'installateur utilisateur courant.
+Dans GitHub Releases, choisir le fichier correspondant à son système (préfixe `Ravel-Launcher-Tauri-<version>-`) :
 
-Sous Windows, comparer le résultat de `Get-FileHash .\Ravel-Launcher-Tauri-<version>-windows-x64.zip -Algorithm SHA256` à l'empreinte fournie. Les binaires ne sont pas signés ; l'intégrité ne certifie pas l'origine du logiciel. WebView2 Runtime est requis.
+| Système | Fichier principal | Alternatives |
+| --- | --- | --- |
+| Windows x64 | `windows-x64.exe` — exécutable portable direct | `windows-x64-setup.exe` (NSIS), `windows-x64.zip` |
+| macOS Apple Silicon | `macos-arm64.dmg` | — |
+| macOS Intel | `macos-x64.dmg` | — |
+| Linux x64 | `linux-x64.AppImage` | — |
+
+Chaque fichier possède son `.sha256`. Le SHA-256 vérifie l'intégrité, pas la provenance. Les versions alpha ne sont ni signées Authenticode ni notariées Apple ; macOS et Windows peuvent bloquer leur lancement. Ne pas désactiver les protections système. WebView2 Runtime est requis sous Windows ; Linux est compilé sur Ubuntu 22.04 pour limiter les incompatibilités avec les distributions plus anciennes, sans garantir toutes les distributions (FUSE et dépendances système notamment). Pas de paquet Linux ARM ni Windows ARM à ce stade.
 
 ## Préparer puis publier
 
-1. Vérifier la licence et les droits des ressources, l'absence de secrets et d'adresses e-mail personnelles dans les sources et le nouvel historique, et la protection des branches avant de rendre le dépôt public. Ne pas modifier CODEXV1.
-2. Valider `dev` (tests JS, build React, tests Rust, compilation native et validation manuelle Windows), puis fusionner vers `main` par PR. Vérifier que les versions concordent.
-3. Tant que le dépôt est privé, **ne pas lancer de runner GitHub hébergé**. Sur un PC Windows avec Rust, Node 22 et les outils natifs, le build local est possible :
-   ```powershell
-   npm ci
-   npm test
-   npm run tauri:ui
-   rustup target add x86_64-pc-windows-msvc
-   cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
-   npm run package:installer:win
-   ```
-   Les quatre fichiers sont produits dans `release/`. Les télécharger manuellement comme assets d'un brouillon si nécessaire, en ciblant précisément le commit compilé.
-4. Une fois le dépôt public et la PR de stabilisation fusionnée, créer un tag correspondant à la version sur le commit validé de `main`. Le workflow `Windows installer, portable ZIP and Release` vérifie le tag, exécute les tests, compile Tauri et crée une **release en brouillon** avec les quatre assets. Le tag doit exister ; aucun tag ni release existante n'est écrasé par le workflow. Une préversion est marquée comme telle.
-5. Contrôler dans GitHub Releases le tag, les notes, les quatre fichiers, les empreintes, l'installation, la désinstallation et le démarrage effectif du programme. Publier le brouillon uniquement après validation ; les versions alpha ne doivent pas être présentées comme stables.
+1. Vérifier la licence, les droits des ressources, l'absence de secrets et d'adresses e-mail personnelles dans les sources, et les protections de branches. Ne pas modifier CODEXV1.
+2. Sur un dépôt public, une PR modifiant la distribution et fusionnée dans `dev` déclenche le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml). Les artefacts sont conservés pendant 24 h ; le dépôt doit rester public pour utiliser les runners hébergés. Une exécution manuelle avec `upload_distribution` permet aussi de produire tous les paquets. Les PR contrôlent les builds sans conserver d'artefacts.
+3. Valider chaque paquet sur son système (démarrage, intégrations, plein écran, glisser-déposer, retour, stockage des sessions), ainsi que l'installation et la désinstallation NSIS ; voir [mode jeu](game-validation.md) et [Windows](windows-installer.md). Tester en particulier les avertissements de signature sans contourner les protections.
+4. Promouvoir `dev` vers `main` par PR après validation. Activer le workflow de release s'il était désactivé. Créer un tag `v<version>` exactement aligné sur la version du commit validé de `main`. Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) réutilise le pipeline natif et crée uniquement un brouillon de release avec les six paquets et leurs six empreintes ; une préversion est marquée comme telle. Aucun tag n'est créé ou déplacé automatiquement, aucune release existante n'est écrasée.
+5. Contrôler le tag, les notes et les fichiers du brouillon, puis publier manuellement uniquement après validation. Les joueurs téléchargent alors directement le fichier choisi, sans passer par Actions.
 
-Les PR exécutent les validations sans téléverser de ZIP. Après fusion de la PR de préparation sur `dev`, exécuter le workflow `Tauri Rust desktop` sur `dev` avec l'option `upload_windows_artifact` pour le [test Windows du mode jeu](game-validation.md) ; le ZIP et le setup temporaires sont limités ensemble à 100 Mio et conservés 24 h. Les fichiers intermédiaires de release sont soumis aux mêmes limites. Aucun cache de compilation GitHub Actions n'est utilisé. Le workflow de compilation multiplateforme reste distinct : macOS et Linux sont vérifiés en compilation, sans packages publics. Le release Windows ne doit pas être publié si la validation manuelle échoue. La signature de code et le système de mises à jour restent à traiter.
+Les artefacts Windows sont limités à 100 Mio au total, les trois paquets Unix à 200 Mio chacun, et leur rétention à un jour. Aucun cache de compilation Actions ni service payant supplémentaire n'est prévu. Tant que le dépôt est privé, ne pas lancer de runner hébergé. Un build local reste possible sur le système cible : `npm ci`, puis `npm run package:installer:win` sous Windows ou `bash scripts/package-tauri-unix.sh` sur macOS/Linux avec les outils Tauri natifs. Les fichiers sont générés dans `release/`.
 
-Voir [installateur Windows](windows-installer.md) pour le protocole de validation et la future chaîne de signature. La version portable 0.2.0-alpha.2 conserve son pipeline initial.
+La signature et les mises à jour automatiques restent à traiter.

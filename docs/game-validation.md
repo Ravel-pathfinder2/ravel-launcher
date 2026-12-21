@@ -4,16 +4,17 @@ Cette recette doit être exécutée sur Windows x64 avec WebView2 et un compte F
 
 ## Récupérer le build de test
 
-Après fusion de la PR de préparation dans `dev`, ouvrir [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml), choisir la branche `dev` et activer `upload_windows_artifact`. Attendre la réussite du job Windows et télécharger l'artefact `Ravel-Launcher-Tauri-Windows-x64` (24 heures). Ce build doit correspondre au commit de la PR fusionnée.
+Après fusion d'une PR modifiant la distribution dans `dev`, le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) se déclenche automatiquement. Sinon, le lancer manuellement sur `dev` avec `upload_distribution`. Attendre la réussite du job Windows et télécharger l'artefact `Ravel-Launcher-Tauri-Windows-x64` (24 heures). Ce build doit correspondre au commit de la PR fusionnée.
 
 Comparer chaque empreinte du fichier voulu à la sortie de :
 
 ```powershell
+Get-FileHash .\Ravel-Launcher-Tauri-0.3.0-alpha.2-windows-x64.exe -Algorithm SHA256
 Get-FileHash .\Ravel-Launcher-Tauri-0.3.0-alpha.2-windows-x64.zip -Algorithm SHA256
 Get-FileHash .\Ravel-Launcher-Tauri-0.3.0-alpha.2-windows-x64-setup.exe -Algorithm SHA256
 ```
 
-Utiliser le ZIP portable en premier, dans un nouveau dossier. Tester ensuite l'installateur NSIS. Les binaires alpha sont non signés ; ne pas désactiver les protections système.
+Tester d'abord l'EXE portable direct, puis le ZIP et l'installateur NSIS. Les binaires alpha sont non signés ; ne pas désactiver les protections système.
 
 ## Scénarios de validation
 

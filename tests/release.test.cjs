@@ -3,17 +3,20 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 
-test('both Windows pipelines use the same verified Tauri package script',()=>{
+test('all Windows formats share one verified Tauri binary',()=>{
  const script=read('scripts/package-tauri-win.ps1');
  assert.match(script,/Ravel-Launcher-Tauri-\$version-windows-x64\.zip/);
+ assert.match(script,/Ravel-Launcher-Tauri-\$version-windows-x64\.exe/);
  assert.match(script,/Ravel-Launcher\.exe/);
  assert.match(script,/Expand-Archive/);
  assert.match(script,/Get-FileHash/);
  assert.match(script,/\$zip\.sha256/);
- for(const f of ['tauri-prototype.yml','windows-portable.yml']){
-  const y=read('.github/workflows/'+f);
-  assert.match(y,/\.\/scripts\/build-installer-win\.ps1/);
-  assert.match(y,/release\/Ravel-Launcher-Tauri-\*-windows-x64\.zip\.sha256/);
+ assert.match(script,/\$direct\.sha256/);
+ const y=read('.github/workflows/tauri-prototype.yml');
+ assert.match(y,/\.\/scripts\/build-installer-win\.ps1/);
+ for(const ext of ['exe','zip','setup.exe']){
+  const name=ext==='setup.exe'?'windows-x64-setup.exe':'windows-x64.'+ext;
+  assert.ok(y.includes('Ravel-Launcher-Tauri-*-'+name+'.sha256'));
  }
 });
 
@@ -22,12 +25,16 @@ test('release drafts use verified matching tags and checksums, never upload over
  assert.match(y,/Tag must match package version/);
  assert.match(y,/git merge-base --is-ancestor HEAD origin\/main/);
  assert.match(y,/Tag must point to a commit on main/);
- assert.match(y,/cargo test --release/);
- assert.match(y,/sha256sum -c/);
+ assert.match(y,/uses: \.\/\.github\/workflows\/tauri-prototype\.yml/);
+ assert.match(y,/upload_distribution: true/);
+ assert.match(y,/sha256sum -c --strict/);
  assert.match(y,/--verify-tag --draft/);
  assert.match(y,/--prerelease --latest=false/);
  assert.match(y,/gh release create/);
  assert.doesNotMatch(y,/gh release (?:upload|delete|edit)|--clobber/);
+ for(const suffix of ['windows-x64.exe','windows-x64-setup.exe','windows-x64.zip','macos-arm64.dmg','macos-x64.dmg','linux-x64.AppImage']){
+  assert.ok(y.includes('"$prefix-'+suffix+'"'));
+ }
 });
 
 test('NSIS config is opt-in and keeps unsigned updates disabled',()=>{
@@ -44,19 +51,42 @@ test('NSIS config is opt-in and keeps unsigned updates disabled',()=>{
  assert.equal(setup.bundle.windows.webviewInstallMode.type,'downloadBootstrapper');
 });
 
-test('release packages both formats from the same x64 build and verifies both checksums',()=>{
+test('Windows setup and portable packages use the same explicitly targeted x64 build',()=>{
  const script=read('scripts/build-installer-win.ps1');
  const portable=read('scripts/package-tauri-win.ps1');
- const workflow=read('.github/workflows/windows-portable.yml');
  assert.match(script,/\$cliVersion = '2\.13\.1'/);
  assert.match(script,/x86_64-pc-windows-msvc/);
  assert.match(script,/--bundles nsis --target \$target/);
  assert.match(script,/package-tauri-win\.ps1'\) -ExecutablePath/);
  assert.match(portable,/param\(\[string\]\$ExecutablePath\)/);
  assert.match(script,/Get-FileHash/);
- assert.match(workflow,/release\/Ravel-Launcher-Tauri-\*-windows-x64-setup\.exe\.sha256/);
- assert.match(workflow,/sha256sum -c "\$zip\.sha256" && sha256sum -c "\$setup\.sha256"/);
- assert.match(workflow,/"release\/\$setup" "release\/\$setup\.sha256"/);
+});
+
+test('native packages are opt-in, architecture-specific and verified',()=>{
+ const base=JSON.parse(read('src-tauri/tauri.conf.json'));
+ const unix=JSON.parse(read('src-tauri/tauri.unix-bundle.conf.json'));
+ const script=read('scripts/package-tauri-unix.sh');
+ assert.equal(base.bundle.active,false);
+ assert.deepEqual(Object.keys(unix),['bundle']);
+ assert.equal(unix.bundle.active,true);
+ assert.equal(unix.bundle.createUpdaterArtifacts,false);
+ assert.match(script,/--bundles "\$bundle" --target "\$target"/);
+ assert.match(script,/hdiutil verify/);
+ assert.match(script,/sha256sum -c/);
+ assert.match(script,/file "\$binary"/);
+ for(const target of ['aarch64-apple-darwin','x86_64-apple-darwin','x86_64-unknown-linux-gnu']){
+  assert.ok(script.includes(target));
+ }
+ const y=read('.github/workflows/tauri-prototype.yml');
+ assert.match(y,/cargo test --release/);
+ assert.match(y,/ubuntu-22\.04/);
+ assert.match(y,/macos-15-intel/);
+ assert.match(y,/workflow_call:/);
+ assert.match(y,/branches: \[dev\]/);
+ assert.match(y,/github\.event_name == 'push' && github\.ref == 'refs\/heads\/dev'/);
+ assert.match(y,/retention-days: 1/);
+ assert.match(y,/100MB/);
+ assert.match(y,/209715200/);
 });
 
 test('release metadata matches the package, npm lock, Rust and Tauri versions',()=>{
@@ -74,3 +104,4 @@ test('release metadata matches the package, npm lock, Rust and Tauri versions',(
  const notes=read('docs/releases/v'+pkg.version+'.md');
  assert.ok(notes.includes(pkg.version));
 });
+

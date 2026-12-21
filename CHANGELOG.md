@@ -1,8 +1,10 @@
 # Changelog
 
-## À venir — préparation des mises à jour
+## À venir — distribution et mises à jour
 
 - Recherche manuelle des nouvelles versions publiées depuis Paramètres, avec sélection SemVer compatible stable/préversion et accès aux releases officielles. Aucun téléchargement, aucune installation ni signature automatique.
+
+- Distribution native préparée : EXE Windows x64 direct, setup et ZIP facultatifs, DMG macOS Intel/Apple Silicon et AppImage Linux x64, empreintes SHA-256 et release en brouillon après tag validé.
 
 ## 0.3.0-alpha.2 — en préparation
 
@@ -78,4 +80,5 @@
 ### Limitations
 
 Alpha non signée. Compatibilité Foundry, logo officiel et tests Windows à finaliser. Pas de mise à jour automatique. Dépôt privé : accès GitHub nécessaire. Aucune modification du CODEXV1.
+
 

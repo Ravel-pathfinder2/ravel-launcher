@@ -23,9 +23,19 @@ try {
     }
     $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     "$hash  $([System.IO.Path]::GetFileName($zip))" | Set-Content -Encoding ascii "$zip.sha256"
+    # Also expose the original portable executable directly, with its own checksum.
+    $direct = Join-Path $folder "Ravel-Launcher-Tauri-$version-windows-x64.exe"
+    Copy-Item -LiteralPath $exe -Destination $direct -Force
+    $directHash = (Get-FileHash -LiteralPath $direct -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($directHash -ne (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()) {
+        throw 'Portable EXE verification failed'
+    }
+    "$directHash  $([System.IO.Path]::GetFileName($direct))" | Set-Content -Encoding ascii "$direct.sha256"
+    Write-Host "Portable standalone Tauri EXE: $direct"
     Write-Host "Portable Tauri ZIP: $zip"
     Write-Host "ZIP bytes: $((Get-Item $zip).Length)"
     Write-Host "SHA256: $hash"
 } finally {
     if (Test-Path $staging) { Remove-Item -LiteralPath $staging -Recurse -Force }
 }
+
