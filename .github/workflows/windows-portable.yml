@@ -1,4 +1,4 @@
-name: Windows installer, portable ZIP and Release
+name: Ravel Launcher — cross-platform Release
 on:
   workflow_dispatch:
   push:
@@ -9,53 +9,28 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  package:
-    # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
+  validate:
+    # No hosted runners for a private repository.
     if: ${{ toJSON(github.event.repository.private) == 'false' }}
-    runs-on: windows-latest
-    timeout-minutes: 45
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Ensure x64 Rust target
-        run: rustup target add x86_64-pc-windows-msvc
       - name: Validate release tag
         if: startsWith(github.ref, 'refs/tags/')
-        shell: pwsh
+        shell: bash
         run: |
-          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match package version v$version" }
-          git merge-base --is-ancestor HEAD origin/main
-          if ($LASTEXITCODE -ne 0) { throw 'Tag must point to a commit on main' }
-      - run: npm ci
-      - run: npm test
-      - run: npm run tauri:ui
-      - run: cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
-      - name: Package NSIS installer and verify portable executable
-        shell: pwsh
-        run: ./scripts/build-installer-win.ps1
-      - name: Check package size
-        shell: pwsh
-        run: |
-          $files = @(Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip, release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256)
-          $size = ($files | Measure-Object Length -Sum).Sum
-          if ($files.Count -ne 4 -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Ravel-Launcher-Release-Windows-x64
-          retention-days: 1
-          path: |
-            release/Ravel-Launcher-Tauri-*-windows-x64.zip
-            release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
-            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe
-            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256
-          if-no-files-found: error
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then echo 'Tag must match package version'; exit 1; fi
+          git merge-base --is-ancestor HEAD origin/main || { echo 'Tag must point to a commit on main'; exit 1; }
+  package:
+    needs: validate
+    uses: ./.github/workflows/tauri-prototype.yml
+    with:
+      upload_distribution: true
   release:
     if: ${{ toJSON(github.event.repository.private) == 'false' && startsWith(github.ref, 'refs/tags/v') }}
     needs: package
@@ -68,7 +43,8 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: Ravel-Launcher-Release-Windows-x64
+          pattern: Ravel-Launcher-Tauri-*
+          merge-multiple: true
           path: release
       - name: Verify release files and create draft
         env:
@@ -79,11 +55,25 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
           test "$RELEASE_TAG" = "v$version"
-          zip="Ravel-Launcher-Tauri-$version-windows-x64.zip"
-          setup="Ravel-Launcher-Tauri-$version-windows-x64-setup.exe"
-          (cd release && sha256sum -c "$zip.sha256" && sha256sum -c "$setup.sha256")
+          prefix="Ravel-Launcher-Tauri-$version"
+          packages=(
+            "$prefix-windows-x64.exe"
+            "$prefix-windows-x64-setup.exe"
+            "$prefix-windows-x64.zip"
+            "$prefix-macos-arm64.dmg"
+            "$prefix-macos-x64.dmg"
+            "$prefix-linux-x64.AppImage"
+          )
+          assets=()
+          for package in "${packages[@]}"; do
+            test -s "release/$package"
+            test -s "release/$package.sha256"
+            (cd release && sha256sum -c --strict "$package.sha256")
+            assets+=("release/$package" "release/$package.sha256")
+          done
+          test "$(find release -maxdepth 1 -type f | wc -l)" -eq "${#assets[@]}"
           args=(--repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Ravel Launcher $RELEASE_TAG")
           if [[ "$version" == *-* ]]; then args+=(--prerelease --latest=false); fi
           notes="docs/releases/$RELEASE_TAG.md"
           if [[ -f "$notes" ]]; then args+=(--notes-file "$notes"); else args+=(--generate-notes); fi
-          gh release create "$RELEASE_TAG" "release/$zip" "release/$zip.sha256" "release/$setup" "release/$setup.sha256" "${args[@]}"
+          gh release create "$RELEASE_TAG" "${assets[@]}" "${args[@]}"
