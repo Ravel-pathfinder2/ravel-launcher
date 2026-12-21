@@ -58,3 +58,19 @@ test('release packages both formats from the same x64 build and verifies both ch
  assert.match(workflow,/sha256sum -c "\$zip\.sha256" && sha256sum -c "\$setup\.sha256"/);
  assert.match(workflow,/"release\/\$setup" "release\/\$setup\.sha256"/);
 });
+
+test('release metadata matches the package, npm lock, Rust and Tauri versions',()=>{
+ const pkg=JSON.parse(read('package.json'));
+ const lock=JSON.parse(read('package-lock.json'));
+ const native=JSON.parse(read('src-tauri/tauri.conf.json'));
+ const manifest=read('src-tauri/Cargo.toml');
+ const rust=manifest.split(/^\[package\]\r?\n/m)[1]?.split(/^\[/m)[0];
+ // Read the root Rust package version; dependency versions are unrelated.
+ assert.ok(rust,'Cargo package section missing');
+ assert.equal(lock.version,pkg.version);
+ assert.equal(lock.packages[''].version,pkg.version);
+ assert.equal(native.version,pkg.version);
+ assert.equal(rust.match(/^version\s*=\s*"([^"]+)"/m)?.[1],pkg.version);
+ const notes=read('docs/releases/v'+pkg.version+'.md');
+ assert.ok(notes.includes(pkg.version));
+});
