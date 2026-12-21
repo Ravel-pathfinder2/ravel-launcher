@@ -9,6 +9,7 @@ import {Embers, StartupReveal, useLauncherMotion} from './LauncherMotion';
 import DiagnosticsPanel from './DiagnosticsPanel';
 import {GameOpening, GameOpeningError} from './GameOpening';
 import {ViewOperations} from './viewOperations';
+import {toolbarResizeTarget, TOOLBAR_REVEAL_MS, TOOLBAR_HIDE_MS} from './gameToolbar';
 import {PORTAL_PAGES as pages, type PortalPage as Page, type PortalLink, portalCodexUrl, selectedPlayServer} from './portalModel';
 import {PortalIcon, PAGE_ICONS, LaunchDock, PortalDirectory, PortalHomeSections, PortalVersion} from './Portal';
 import {type Server, DEFAULT_CODEX, readPersonal, allServers, normalizeServerUrl} from './defaults';
@@ -64,28 +65,71 @@ function App(){
  const status=useRavelStatus(window.ravel.serverAvailability,!game);
 
  const [immersive,setImmersive]=useState(false),[immersiveBusy,setImmersiveBusy]=useState(false);
- async function changeImmersive(enabled:boolean){setImmersiveBusy(true);try{await window.ravel.setImmersive(enabled);setImmersive(enabled)}catch{setGameResourceError('Mode immersif indisponible.')}finally{setImmersiveBusy(false)}}
+ const [autoHide,setAutoHide]=useState(false),[hovered,setHovered]=useState(false),[keyboardFocus,setKeyboardFocus]=useState(false);
+ const [resizeFailed,setResizeFailed]=useState(false);
+ const pendingResize=React.useRef<Promise<void>|null>(null);
+ const toolbarRef=React.useRef<HTMLDivElement>(null);
+ React.useEffect(()=>{
+  const clearToolbarFocus=()=>{setHovered(false);setKeyboardFocus(false)};
+  window.addEventListener('blur',clearToolbarFocus);
+  return ()=>window.removeEventListener('blur',clearToolbarFocus);
+ },[]);
  const [gameError,setGameError]=useState('');
  const [gameResourceError,setGameResourceError]=useState('');
  const [busy,setBusy]=useState(false),[closing,setClosing]=useState(false);
  const request=React.useRef(0);
  const operations=React.useRef(new ViewOperations());
+ function resetToolbar(){
+  setAutoHide(false);setHovered(false);setKeyboardFocus(false);setImmersive(false);setResizeFailed(false);
+ }
+ React.useEffect(()=>{
+  if(!game||game.codex||busy||closing||gameError||immersiveBusy||resizeFailed)return;
+  const target=toolbarResizeTarget(autoHide,hovered,keyboardFocus,immersive);
+  if(target===null)return;
+  const current=request.current;
+  const timeout=window.setTimeout(()=>{
+   if(current!==request.current||pendingResize.current)return;
+   setImmersiveBusy(true);
+   const pending=window.ravel.setImmersive(target);
+   pendingResize.current=pending;
+   void pending.then(()=>{
+    setImmersive(target);
+   },()=>{
+    if(current===request.current){setResizeFailed(true);setGameResourceError('Mode immersif indisponible.');}
+   }).finally(()=>{
+    if(pendingResize.current===pending)pendingResize.current=null;
+    setImmersiveBusy(false);
+   });
+  },target?TOOLBAR_HIDE_MS:TOOLBAR_REVEAL_MS);
+  return ()=>window.clearTimeout(timeout);
+ },[game,busy,closing,gameError,immersiveBusy,resizeFailed,autoHide,hovered,keyboardFocus,immersive]);
+ function toggleAutoHide(){
+  if(resizeFailed){setResizeFailed(false);setGameResourceError('');setAutoHide(!immersive);return}
+  setAutoHide(!autoHide);
+ }
+ function toolbarFocus(e:React.FocusEvent<HTMLDivElement>){
+  setKeyboardFocus((e.target as HTMLElement).matches(':focus-visible'));
+ }
+ function toolbarBlur(e:React.FocusEvent<HTMLDivElement>){
+  if(!e.currentTarget.contains(e.relatedTarget))setKeyboardFocus(false);
+ }
+
  async function startGame(s:Server&{codex?:boolean}){
   const pending=operations.current.open(()=>s.codex?window.ravel.openCodex(s.url):window.ravel.openServer(s.url));
   if(!pending)return;
   const current=++request.current;
-  setImmersive(false);setGame(s);setGameError('');setGameResourceError('');setBusy(true);
+  resetToolbar();setGame(s);setGameError('');setGameResourceError('');setBusy(true);
   try{await pending}
   catch{if(current===request.current)setGameError('Impossible d’ouvrir la vue intégrée. Vérifiez votre connexion, puis réessayez.')}
   finally{if(current===request.current)setBusy(false)}
  }
  async function leaveGame(target?:Page){
-  const pending=operations.current.close(()=>window.ravel.closeServer());
+  const pending=operations.current.close(async()=>{await pendingResize.current?.catch(()=>{});await window.ravel.closeServer()});
   if(!pending)return false;
   request.current++;setClosing(true);setBusy(true);setGameResourceError('');
   try{
    await pending;
-   setImmersive(false);setGame(null);setGameError('');
+   resetToolbar();setGame(null);setGameError('');
    if(target)setPage(target);
    return true;
   }catch{setGameResourceError('Impossible de fermer la session. Réessayez.');return false}
@@ -94,7 +138,7 @@ function App(){
  React.useEffect(()=>{
   if(!game)return;
   function shortcut(e:KeyboardEvent){
-   if(e.key==='F11'&&!busy&&!gameError){e.preventDefault();void window.ravel.toggleFullscreen().catch(()=>setGameResourceError('Plein écran indisponible.'))}
+   if(e.key==='F11'&&!busy&&!gameError){e.preventDefault();if(!e.repeat)void window.ravel.toggleFullscreen().catch(()=>setGameResourceError('Plein écran indisponible.'))}
   }
   window.addEventListener('keydown',shortcut);
   return ()=>window.removeEventListener('keydown',shortcut);
@@ -155,16 +199,17 @@ function App(){
  async function launch(){if(!favorite){showPage('Jouer');return}setError('');await playServer(favorite)}
  async function launchFromCodex(){if(await leaveGame(favorite?undefined:'Jouer')){if(favorite)await playServer(favorite)}}
  if(game)return <div className="game-shell">
-  {immersive?<div className="game-toolbar immersive-toolbar"><button disabled={immersiveBusy} onClick={()=>void changeImmersive(false)}>Afficher les commandes ▾</button><span className="game-title">{gameResourceError||game.name}</span><button disabled={immersiveBusy} onClick={()=>void leaveGame()}>Retour au launcher</button></div>:<div className="game-toolbar">
+  <div ref={toolbarRef} className={'game-toolbar'+(immersive?' immersive-toolbar':'')} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={toolbarFocus} onBlurCapture={toolbarBlur} onKeyDownCapture={()=>{if(toolbarRef.current?.contains(document.activeElement))setKeyboardFocus(true)}}>
    <button disabled={closing} onClick={()=>void leaveGame()}>{closing?'Fermeture…':busy?'← Annuler le chargement':'← Retour au launcher'}</button>
+   {!game.codex&&<button className="game-immersive-toggle" disabled={busy||!!gameError} aria-pressed={autoHide} title={autoHide?'Garder la barre toujours visible':'Réduire la barre automatiquement hors survol'} onClick={toggleAutoHide}>{autoHide?'Épingler la barre':'Immersif'}</button>}
    <span className={'game-title'+(gameResourceError?' game-resource-error':'')} title={gameResourceError||game.name}>{gameResourceError?<span role="alert">{gameResourceError}</span>:game.name}</span>
-   {!game.codex&&<GameResourceShortcuts official={officialLinks} prefs={cleanPrefs} onOpen={openGameResource}/>}
+   {!immersive&&!game.codex&&<GameResourceShortcuts official={officialLinks} prefs={cleanPrefs} onOpen={openGameResource}/>}
+   {!immersive&&!game.codex&&<button disabled={busy||closing} className="game-status-button" title="Ravel Status — la session Foundry reste ouverte" aria-label="Ravel Status" onClick={()=>void leaveGame('Statut')}><PortalIcon name="activity"/></button>}
    {game.codex&&<><button disabled={busy||!!gameError} title="Précédent" onClick={()=>void window.ravel.navigateView('back').catch(()=>setGameResourceError('Navigation indisponible.'))}>←</button><button disabled={busy||!!gameError} title="Suivant" onClick={()=>void window.ravel.navigateView('forward').catch(()=>setGameResourceError('Navigation indisponible.'))}>→</button></>}
-   {!game.codex&&<button disabled={busy||!!gameError||immersiveBusy} title="Réduire la barre de jeu" onClick={()=>void changeImmersive(true)}>Immersif</button>}
-   <button disabled={busy||!!gameError} title="Plein écran (F11 lorsque la barre du launcher a le focus)" onClick={()=>void window.ravel.toggleFullscreen().catch(()=>setGameResourceError('Plein écran indisponible.'))}>⛶ Plein écran</button>
-   <button disabled={busy} onClick={()=>void (gameError?startGame(game):window.ravel.reloadServer().then(()=>setGameResourceError('')).catch(()=>setGameResourceError('Rechargement impossible. Revenez au launcher puis réessayez.')))}>{gameError?'↻ Réessayer':'↻ Recharger'}</button>
+   <button disabled={busy||!!gameError} title="Plein écran (F11 sous Windows)" aria-label="Plein écran" onClick={()=>void window.ravel.toggleFullscreen().catch(()=>setGameResourceError('Plein écran indisponible.'))}>{immersive?'⛶':'⛶ Plein écran'}</button>
+   {!immersive&&<button disabled={busy} onClick={()=>void (gameError?startGame(game):window.ravel.reloadServer().then(()=>setGameResourceError('')).catch(()=>setGameResourceError('Rechargement impossible. Revenez au launcher puis réessayez.')))}>{gameError?'↻ Réessayer':'↻ Recharger'}</button>}
    {game.codex&&<button className="primary-action game-play" disabled={busy||closing} onClick={()=>void launchFromCodex()}><PortalIcon name="play"/> Jouer</button>}
-  </div>}
+  </div>
   {busy?<GameOpening name={game.name} animated={motion.enabled} closing={closing}/>:gameError?<GameOpeningError name={game.name} message={gameError} onRetry={()=>void startGame(game)} onStatus={()=>void leaveGame('Statut')}/>:null}
  </div>;
  return <>{showIntro&&<StartupReveal onDone={finishIntro}/>}<div inert={showIntro} className={'shell portal-shell'+(compact?' compact':'')+(ambience==='minimal'?' minimal':'')}>
@@ -187,3 +232,4 @@ function App(){
   </>:page==='Jouer'?<Servers status={status} onPlay={playServer} servers={personal} onSave={savePersonal} preferred={preferred} onPreferred={choosePreferred}/>:page==='Statut'?<><RavelStatus status={status}/><DiagnosticsPanel status={status} onSessions={()=>setPage('Profil')}/></>:page==='Ressources'?<><Resources official={officialLinks} prefs={cleanPrefs} onChange={saveResources} onOpen={openResource}/>{resourceStorageError&&<p role="alert" className="server-error">{resourceStorageError}</p>}</>:page==='Personnages'||page==='Aventures'||page==='Codex'||page==='Communauté'?<PortalDirectory page={page} onOpen={link=>void openPortalLink(link)} customCodex={codex.replace(/\/$/,'')!==DEFAULT_CODEX.replace(/\/$/,'')}/>:<section className="panel portal-settings-panel"><h1>{page}</h1>{page==='Profil'?<><h2>Compte Ravel</h2><p>Vous utilisez actuellement un profil local. Aucun compte Discord associé.</p><p className="portal-inline-note">Association Discord non disponible dans cette version.</p><p>L’association nécessite une interface d’authentification autorisée. Aucun identifiant Foundry ni droit MJ n’est encore récupéré.</p><button onClick={()=>void openCodex()}>Accéder au Codex intégré</button><button onClick={()=>setPage('Paramètres')}>Configurer mes accès Foundry</button><div className="server-form"><h2>Confidentialité et sessions</h2><p>Effacez les cookies, le stockage web et le cache de la session choisie. Les préférences du launcher restent conservées. Les données enregistrées sur les serveurs ne sont pas supprimées.</p><div className="server-actions"><button disabled={sessionBusy} onClick={()=>void clearSession('codex')}>Effacer la session Codex</button><button disabled={sessionBusy} onClick={()=>void clearSession('foundry')}>Effacer les sessions Foundry</button></div><p role="status">{sessionNotice}</p></div></>:<><p>Préférences enregistrées sur cet appareil.</p><h2 className="portal-settings-title">Compte et sécurité</h2><AccessSettings/><div className="portal-settings-group"><h2>Adresse du Codex</h2><form className="server-form" onSubmit={saveCodex}><label>Adresse du Codex<input type="url" required value={codexDraft} onChange={e=>setCodexDraft(e.target.value)} placeholder="https://…" /></label><div className="server-actions"><button type="submit">Enregistrer</button><button type="button" onClick={()=>{localStorage.removeItem('ravel.codex');setCodex(DEFAULT_CODEX);setCodexDraft(DEFAULT_CODEX);setError('')}}>Restaurer l’adresse officielle</button></div></form></div><h2 className="portal-settings-title">Apparence</h2><label className="setting-row"><span>Navigation compacte</span><input type="checkbox" checked={compact} onChange={e=>{setCompact(e.target.checked);localStorage.setItem('ravel.compact',String(e.target.checked))}}/></label><label className="setting-row"><span>Ambiance de l’accueil</span><select value={ambience} onChange={e=>{setAmbience(e.target.value==='minimal'?'minimal':'crimson');localStorage.setItem('ravel.ambience',e.target.value)}}><option value="crimson">Pourpre Codex</option><option value="minimal">Anthracite sobre</option></select></label><label className="setting-row"><span>Animations du launcher{motion.reduced&&<small className="motion-note">Le système demande de réduire les animations.</small>}</span><input type="checkbox" checked={motion.preferred} onChange={e=>motion.setMotion(e.target.checked)}/></label><div className="wallpaper-settings"><h2>Illustration de l’accueil</h2><p>Choisissez une image locale. Elle reste sur cet appareil.</p>{wallpaper&&<img className="wallpaper-preview" src={wallpaper} alt="Aperçu du fond personnalisé"/>}<label>Image PNG, JPEG ou WebP (12 Mo maximum)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>{void chooseWallpaper(e.target.files?.[0]);e.target.value=''}}/></label><button onClick={resetWallpaper} disabled={!wallpaper}>Restaurer le fond par défaut</button></div></>}</section>}</div></main><LaunchDock servers={availableServers} favorite={favorite} status={status} onSelect={chooseServer} onLaunch={()=>void launch()} onManage={()=>showPage('Jouer')}/></div></>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);
+
