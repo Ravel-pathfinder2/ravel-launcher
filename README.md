@@ -8,11 +8,11 @@
 
 Client desktop indépendant pour la communauté Ravel et ses parties Pathfinder 2e sur Foundry VTT.
 
-**V0.2.0-alpha.2 · Tauri 2 / Rust · React / TypeScript**
+![Statut](https://img.shields.io/badge/Statut-Alpha-9a6700?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-333333?style=flat-square&logo=tauri) ![Rust](https://img.shields.io/badge/Rust-Desktop-333333?style=flat-square&logo=rust) ![React](https://img.shields.io/badge/React-UI-333333?style=flat-square&logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript) ![Licence](https://img.shields.io/badge/Licence-MIT-2f855a?style=flat-square)
 
 </div>
 
-## L'objectif
+## Présentation
 
 Ravel Launcher est la porte d'entrée vers les aventures de Ravel : choisissez votre serveur, jouez dans une fenêtre dédiée et retrouvez vos outils sans perdre votre session. Son identité visuelle reprend les couleurs officielles du Codex, dans une ambiance de launcher de jeu.
 
@@ -78,11 +78,18 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Une release prête à tester contient le ZIP `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et son fichier `.sha256`. Décompresser le ZIP, puis lancer `Ravel-Launcher.exe` (Windows x64, WebView2 Runtime requis). Le ZIP est portable, non signé ; aucun installateur ni mise à jour automatique n'est encore disponible.
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prévoit deux formats Windows x64 du même exécutable : le ZIP portable `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et l'installateur NSIS `Ravel-Launcher-Tauri-<version>-windows-x64-setup.exe`, avec un `.sha256` chacun. La compilation est validée sur `dev` ; un test réel de l'installateur reste nécessaire avant publication. WebView2 Runtime est requis. Les binaires alpha sont non signés et la mise à jour automatique reste désactivée.
 
-Tant que le dépôt est privé, les compilations GitHub Actions sont désactivées. Les artefacts de CI sont temporaires et ne remplacent pas une release publiée. Les distributions sont compilées depuis un commit validé du dépôt de publication.
+Le dépôt de publication est public. À ce jour, aucune release GitHub n'est publiée dans ce dépôt ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
-Le workflow [Windows portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
+| Branche | Version du code | État |
+| --- | --- | --- |
+| `main` | 0.2.0-alpha.2 | Alpha de référence, ZIP portable Windows |
+| `dev` | 0.3.0-alpha.1 | Installateur NSIS et ZIP portable, validation réelle à terminer |
+
+Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
+
+Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) prévoit, sur `dev`, la production d'un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -92,10 +99,10 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 
 | Jalon | Objectif | État |
 | --- | --- | --- |
-| **0.2.0** | Finaliser l'expérience alpha, écran d'ouverture / récupération, dépannage, lueur du bouton Jouer et validation en partie | En cours |
-| **0.3.0** | Installateur et mises à jour signées ; téléchargement sécurisé, notes de version, redémarrage après confirmation | À faire |
-| **0.4.0** | Gestion fiable des déconnexions et erreurs de navigation en cours de partie, reconnexion volontaire et diagnostics améliorés | À faire |
-| **0.5.0** | Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
+| **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
+| **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
+| **0.4.0** | Ravel Experience : finitions de l'interface, récupération après déconnexion, reconnexion volontaire et diagnostics | À faire |
+| **0.5.0** | Connectivité : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
 
 ### Finitions validées à planifier
@@ -157,15 +164,19 @@ npm start
 | `npm start` | Build et lancement local de Tauri |
 | `npm run tauri:build` | Compilation de l'exécutable Rust |
 | `npm run package:win` | ZIP Windows portable (sur Windows) |
+| `npm run package:installer:win` | Setup NSIS et ZIP à partir du même exécutable (sur Windows, branche `dev`) |
 
-Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les pull requests ne téléversent pas de ZIP ; les artefacts volontaires et intermédiaires de release sont limités à 100 Mio et conservés 24 h. Aucun cache de compilation Actions n'est publié.
+Les jobs hébergés sont réservés au dépôt public pour respecter l'objectif de zéro frais supplémentaires. Les pull requests passent par la validation, sans publication d'une release. Les binaires de CI ne constituent pas une distribution officielle.
 
 Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédiées pour les fonctionnalités. Les changements passent par pull request et tests avant fusion.
 
 ### Documentation
 
 - [Changelog](CHANGELOG.md)
+- [Guide de contribution](CONTRIBUTING.md)
+- [Sécurité](SECURITY.md)
 - [Guide des releases](docs/releases.md)
+- [Installateur Windows et mises à jour (branche dev)](https://github.com/Saurusius/ravel-launcher/blob/dev/docs/windows-installer.md)
 - [Choix et migration Tauri](docs/tauri-prototype.md)
 - [Validation desktop](docs/desktop-validation.md)
 - [Stockage sécurisé](docs/secure-storage.md)
