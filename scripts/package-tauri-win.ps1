@@ -1,6 +1,8 @@
+[CmdletBinding()]
+param([string]$ExecutablePath)
 $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
-$exe = Join-Path $root 'src-tauri/target/release/ravel-launcher-tauri.exe'
+$exe = if ($ExecutablePath) { $ExecutablePath } else { Join-Path $root 'src-tauri/target/release/ravel-launcher-tauri.exe' }
 if (-not (Test-Path $exe -PathType Leaf)) { throw "Tauri executable missing: $exe" }
 $version = (Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json).version
 $folder = Join-Path $root 'release'

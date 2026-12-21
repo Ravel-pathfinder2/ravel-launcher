@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha.1 — en préparation
+
+- Pipeline Windows NSIS : installation utilisateur courant, blason Ravel, langues française et anglaise, contrôle des deux formats et de leurs empreintes.
+- Le ZIP portable et le setup proviennent du même exécutable x64 ; compilation du setup dans les contrôles CI, sans artefact de PR.
+- Signature et mises à jour automatiques restent désactivées. Publication après test manuel sur Windows.
+
 ## 0.2.0-alpha.2 — en préparation
 
 ### Tauri uniquement
@@ -7,7 +13,7 @@
 - Retrait complet du moteur Electron historique et des scripts, configurations et dépendances associés ; aucun changement d’identité visuelle.
 - Suppression des branches de comportement dédiées à l’ancien moteur ; adaptation des tests à l’interface et aux commandes Tauri.
 - Verrouillage des dépendances npm et installations reproductibles avec `npm ci`.
-- Jobs CI hébergés réservés au dépôt public, avec une conservation des artefacts de sept jours, conformément à l’objectif zéro frais.
+- Jobs CI hébergés réservés au dépôt public, avec une conservation des artefacts volontaires de 24 h, conformément à l’objectif zéro frais.
 
 ### Finition et dépannage
 

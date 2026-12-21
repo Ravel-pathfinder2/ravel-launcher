@@ -8,7 +8,7 @@
 
 Client desktop indépendant pour la communauté Ravel et ses parties Pathfinder 2e sur Foundry VTT.
 
-**V0.2.0-alpha.2 · Tauri 2 / Rust · React / TypeScript**
+**V0.3.0-alpha.1 · Tauri 2 / Rust · React / TypeScript**
 
 </div>
 
@@ -78,11 +78,11 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Une release prête à tester contient le ZIP `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et son fichier `.sha256`. Décompresser le ZIP, puis lancer `Ravel-Launcher.exe` (Windows x64, WebView2 Runtime requis). Le ZIP est portable, non signé ; aucun installateur ni mise à jour automatique n'est encore disponible.
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prévoit deux formats Windows x64 du même exécutable : le ZIP portable `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et l'installateur NSIS `Ravel-Launcher-Tauri-<version>-windows-x64-setup.exe`, avec un `.sha256` chacun. Le setup doit être validé en compilation et en test réel avant publication. WebView2 Runtime est requis. Les binaires alpha sont non signés et la mise à jour automatique reste désactivée.
 
 Tant que le dépôt est privé, les compilations GitHub Actions sont désactivées. Les artefacts de CI sont temporaires et ne remplacent pas une release publiée. Les distributions sont compilées depuis un commit validé du dépôt de publication.
 
-Le workflow [Windows portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
+Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -93,7 +93,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | Jalon | Objectif | État |
 | --- | --- | --- |
 | **0.2.0** | Finaliser l'expérience alpha, écran d'ouverture / récupération, dépannage, lueur du bouton Jouer et validation en partie | En cours |
-| **0.3.0** | Installateur et mises à jour signées ; téléchargement sécurisé, notes de version, redémarrage après confirmation | À faire |
+| **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
 | **0.4.0** | Gestion fiable des déconnexions et erreurs de navigation en cours de partie, reconnexion volontaire et diagnostics améliorés | À faire |
 | **0.5.0** | Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
@@ -157,8 +157,9 @@ npm start
 | `npm start` | Build et lancement local de Tauri |
 | `npm run tauri:build` | Compilation de l'exécutable Rust |
 | `npm run package:win` | ZIP Windows portable (sur Windows) |
+| `npm run package:installer:win` | Setup NSIS et ZIP à partir du même exécutable (sur Windows) |
 
-Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les pull requests ne téléversent pas de ZIP ; les artefacts volontaires et intermédiaires de release sont limités à 100 Mio et conservés 24 h. Aucun cache de compilation Actions n'est publié.
+Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les pull requests ne téléversent pas de ZIP ; les quatre fichiers volontaires et intermédiaires de release sont limités ensemble à 100 Mio et conservés 24 h. Aucun cache de compilation Actions n'est publié.
 
 Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédiées pour les fonctionnalités. Les changements passent par pull request et tests avant fusion.
 
@@ -166,6 +167,7 @@ Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédi�
 
 - [Changelog](CHANGELOG.md)
 - [Guide des releases](docs/releases.md)
+- [Installateur Windows et mises à jour](docs/windows-installer.md)
 - [Choix et migration Tauri](docs/tauri-prototype.md)
 - [Validation desktop](docs/desktop-validation.md)
 - [Stockage sécurisé](docs/secure-storage.md)
