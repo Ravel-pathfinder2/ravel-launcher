@@ -12,7 +12,7 @@ test('both Windows pipelines use the same verified Tauri package script',()=>{
  assert.match(script,/\$zip\.sha256/);
  for(const f of ['tauri-prototype.yml','windows-portable.yml']){
   const y=read('.github/workflows/'+f);
-  assert.match(y,/\.\/scripts\/package-tauri-win\.ps1/);
+  assert.match(y,/\.\/scripts\/build-installer-win\.ps1/);
   assert.match(y,/release\/Ravel-Launcher-Tauri-\*-windows-x64\.zip\.sha256/);
  }
 });
@@ -28,4 +28,33 @@ test('release drafts use verified matching tags and checksums, never upload over
  assert.match(y,/--prerelease --latest=false/);
  assert.match(y,/gh release create/);
  assert.doesNotMatch(y,/gh release (?:upload|delete|edit)|--clobber/);
+});
+
+test('NSIS config is opt-in and keeps unsigned updates disabled',()=>{
+ const base=JSON.parse(read('src-tauri/tauri.conf.json'));
+ const setup=JSON.parse(read('src-tauri/tauri.installer.conf.json'));
+ assert.equal(base.bundle.active,false);
+ assert.deepEqual(Object.keys(setup),['bundle']);
+ assert.equal(setup.bundle.active,true);
+ assert.deepEqual(setup.bundle.targets,['nsis']);
+ assert.equal(setup.bundle.createUpdaterArtifacts,false);
+ assert.equal(setup.bundle.windows.allowDowngrades,false);
+ assert.equal(setup.bundle.windows.nsis.installMode,'currentUser');
+ assert.deepEqual(setup.bundle.windows.nsis.languages,['French','English']);
+ assert.equal(setup.bundle.windows.webviewInstallMode.type,'downloadBootstrapper');
+});
+
+test('release packages both formats from the same x64 build and verifies both checksums',()=>{
+ const script=read('scripts/build-installer-win.ps1');
+ const portable=read('scripts/package-tauri-win.ps1');
+ const workflow=read('.github/workflows/windows-portable.yml');
+ assert.match(script,/\$cliVersion = '2\.13\.1'/);
+ assert.match(script,/x86_64-pc-windows-msvc/);
+ assert.match(script,/--bundles nsis --target \$target/);
+ assert.match(script,/package-tauri-win\.ps1'\) -ExecutablePath/);
+ assert.match(portable,/param\(\[string\]\$ExecutablePath\)/);
+ assert.match(script,/Get-FileHash/);
+ assert.match(workflow,/release\/Ravel-Launcher-Tauri-\*-windows-x64-setup\.exe\.sha256/);
+ assert.match(workflow,/sha256sum -c "\$zip\.sha256" && sha256sum -c "\$setup\.sha256"/);
+ assert.match(workflow,/"release\/\$setup" "release\/\$setup\.sha256"/);
 });

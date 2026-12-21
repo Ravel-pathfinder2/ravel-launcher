@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       upload_windows_artifact:
-        description: 'Conserver le ZIP Windows pendant 24 h (validation manuelle)'
+        description: 'Conserver les packages Windows pendant 24 h (validation manuelle)'
         type: boolean
         default: false
   pull_request:
@@ -18,6 +18,7 @@ on:
       - 'tests/**'
       - 'tsconfig.json'
       - 'public/**'
+      - 'scripts/**'
       - '.github/workflows/tauri-prototype.yml'
 concurrency:
   group: native-${{ github.workflow }}-${{ github.ref }}
@@ -44,28 +45,28 @@ jobs:
         run: npm test
       - name: Compile React interface
         run: npm run tauri:ui
+      - name: Ensure x64 Rust target
+        run: rustup target add x86_64-pc-windows-msvc
       - name: Run native Rust tests
-        run: cargo test --release --manifest-path src-tauri/Cargo.toml
-      - name: Build Tauri/Rust executable
-        run: cargo build --release --manifest-path src-tauri/Cargo.toml
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Build NSIS installer and verified portable ZIP
+        shell: pwsh
+        run: ./scripts/build-installer-win.ps1
       - name: Archive portable Windows launcher
         shell: pwsh
         run: |
-          $exe = Get-Item src-tauri/target/release/ravel-launcher-tauri.exe
+          $exe = Get-Item src-tauri/target/x86_64-pc-windows-msvc/release/ravel-launcher-tauri.exe
           Add-Type -AssemblyName System.Drawing
           $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName)
           if ($null -eq $icon) { throw "Executable icon missing" }
           $icon.ToBitmap().Save((Join-Path $PWD "embedded-icon.png"), [System.Drawing.Imaging.ImageFormat]::Png)
           $icon.Dispose()
-      - name: Package and verify portable launcher
-        shell: pwsh
-        run: ./scripts/package-tauri-win.ps1
-      - name: Check optional artifact size
-        if: github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true
+      - name: Check package size
         shell: pwsh
         run: |
-          $size = (Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip | Measure-Object Length -Sum).Sum
-          if ($size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget' }
+          $files = @(Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip, release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256)
+          $size = ($files | Measure-Object Length -Sum).Sum
+          if ($files.Count -ne 4 -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true
         with:
@@ -74,7 +75,8 @@ jobs:
           path: |
             release/Ravel-Launcher-Tauri-*-windows-x64.zip
             release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
-            embedded-icon.png
+            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe
+            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256
           if-no-files-found: error
 
   unix:

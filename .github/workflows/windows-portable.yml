@@ -1,4 +1,4 @@
-name: Windows portable ZIP and Release
+name: Windows installer, portable ZIP and Release
 on:
   workflow_dispatch:
   push:
@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: '22'
       - uses: dtolnay/rust-toolchain@stable
+      - name: Ensure x64 Rust target
+        run: rustup target add x86_64-pc-windows-msvc
       - name: Validate release tag
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
@@ -34,16 +36,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run tauri:ui
-      - run: cargo test --release --manifest-path src-tauri/Cargo.toml
-      - run: cargo build --release --manifest-path src-tauri/Cargo.toml
-      - name: Package and verify executable
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+      - name: Package NSIS installer and verify portable executable
         shell: pwsh
-        run: ./scripts/package-tauri-win.ps1
+        run: ./scripts/build-installer-win.ps1
       - name: Check package size
         shell: pwsh
         run: |
-          $size = (Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip | Measure-Object Length -Sum).Sum
-          if ($size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget' }
+          $files = @(Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip, release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256)
+          $size = ($files | Measure-Object Length -Sum).Sum
+          if ($files.Count -ne 4 -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
       - uses: actions/upload-artifact@v4
         with:
           name: Ravel-Launcher-Release-Windows-x64
@@ -51,6 +53,8 @@ jobs:
           path: |
             release/Ravel-Launcher-Tauri-*-windows-x64.zip
             release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
+            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe
+            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256
           if-no-files-found: error
   release:
     if: ${{ toJSON(github.event.repository.private) == 'false' && startsWith(github.ref, 'refs/tags/v') }}
@@ -76,9 +80,10 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           test "$RELEASE_TAG" = "v$version"
           zip="Ravel-Launcher-Tauri-$version-windows-x64.zip"
-          (cd release && sha256sum -c "$zip.sha256")
+          setup="Ravel-Launcher-Tauri-$version-windows-x64-setup.exe"
+          (cd release && sha256sum -c "$zip.sha256" && sha256sum -c "$setup.sha256")
           args=(--repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Ravel Launcher $RELEASE_TAG")
           if [[ "$version" == *-* ]]; then args+=(--prerelease --latest=false); fi
           notes="docs/releases/$RELEASE_TAG.md"
           if [[ -f "$notes" ]]; then args+=(--notes-file "$notes"); else args+=(--generate-notes); fi
-          gh release create "$RELEASE_TAG" "release/$zip" "release/$zip.sha256" "${args[@]}"
+          gh release create "$RELEASE_TAG" "release/$zip" "release/$zip.sha256" "release/$setup" "release/$setup.sha256" "${args[@]}"

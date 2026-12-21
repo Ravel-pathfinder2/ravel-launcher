@@ -1,12 +1,12 @@
-# Validation desktop multiplateforme — alpha 0.2.0-alpha.2
+# Validation desktop multiplateforme — alpha 0.3.0-alpha.1
 
 ## CI
 
-Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les pull requests n'envoient pas de ZIP. Pour un test Windows, déclencher `Tauri Rust desktop` manuellement avec `upload_windows_artifact` ; le ZIP temporaire est limité à 100 Mio et à 24 h. Réaliser les validations localement tant que le dépôt est privé.
+Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les pull requests n'envoient pas de ZIP. Pour un test Windows, déclencher `Tauri Rust desktop` manuellement avec `upload_windows_artifact` ; les quatre fichiers temporaires sont limités ensemble à 100 Mio et à 24 h. Réaliser les validations localement tant que le dépôt est privé.
 
 Le workflow `Tauri Rust desktop` compile et exécute les tests existants sur Windows x64, macOS Apple Silicon (arm64), macOS Intel (x64) et Ubuntu 24.04 x64. La vérification native comprend la compilation de l'interface, les tests Rust et la création de l'exécutable en release. Les échecs d'une cible Unix n'annulent pas les autres.
 
-- Windows conserve le ZIP portable et le SHA256 du workflow existant.
+- Windows compile le setup NSIS et le ZIP à partir du même exécutable x64, vérifie les empreintes et le budget de taille. Aucun binaire de PR n'est téléversé.
 - macOS et Linux : validation de compilation uniquement ; aucun DMG, AppImage ni publication dans cette PR. Ces binaires ne sont pas distribués tant que l'isolation des sessions n'est pas validée.
 - L'icône PNG RGBA 256×256 est extraite sans modification graphique de l'icône ICO officielle existante.
 - Le fichier de verrouillage npm est suivi, et les installations utilisent `npm ci`. Le verrouillage Cargo reste à ajouter ; les compilations natives ne sont donc pas encore strictement reproductibles. Ne pas traiter des résultats CI comme une certification de sécurité.

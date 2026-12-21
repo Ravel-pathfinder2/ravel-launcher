@@ -1,6 +1,6 @@
 {
   "name": "ravel-launcher",
-  "version": "0.2.0-alpha.2",
+  "version": "0.3.0-alpha.1",
   "private": true,
   "scripts": {
     "build": "npm run tauri:ui",
@@ -9,7 +9,8 @@
     "package:win": "npm run tauri:build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-tauri-win.ps1",
     "tauri:ui": "tsc --noEmit && vite build --config vite.tauri.config.ts",
     "tauri:build": "npm run tauri:ui && cargo build --release --manifest-path src-tauri/Cargo.toml",
-    "tauri:start": "npm run tauri:ui && cargo run --manifest-path src-tauri/Cargo.toml"
+    "tauri:start": "npm run tauri:ui && cargo run --manifest-path src-tauri/Cargo.toml",
+    "package:installer:win": "powershell -NoProfile -File scripts/build-installer-win.ps1"
   },
   "dependencies": {
     "react": "^19.0.0",
