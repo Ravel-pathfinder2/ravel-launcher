@@ -70,6 +70,8 @@ test('daily restart is informational and scoped to the three game servers',()=>{
 test('official server status is visible adjacent to the server selection and preferred server',()=>{
  const app=fs.readFileSync('src/main.tsx','utf8');
  assert.match(app,/className="server-row-heading".*<ServiceBadge state=\{status\.results\[s\.id\]\} compact\/>/);
- assert.match(app,/favorite\?\.official&&<ServiceBadge state=\{status\.results\[favorite\.id\]\} compact\/>/);
+ const dock=fs.readFileSync('src/Portal.tsx','utf8');
+ assert.match(dock,/favorite\?\.official&&<ServiceBadge state=\{status\.results\[favorite\.id\]\} compact\/>/);
+ assert.match(app,/<LaunchDock[^>]+favorite=\{favorite\}/);
  assert.match(app,/status\.refresh\(\)/);
 });

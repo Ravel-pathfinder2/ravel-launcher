@@ -29,6 +29,15 @@ Le launcher **ne remplace ni le Codex ni Foundry**. Il ne gère pas les personna
 - Foundry intégré dans une vue web native isolée, avec retour au launcher, rechargement et plein écran (F11 lorsque la barre locale a le focus).
 - Écran d'ouverture aux couleurs de Ravel ; en cas d'échec de la commande d'ouverture, nouvelle tentative ou accès à Ravel Status. La détection des erreurs de navigation internes au moteur et des interruptions en cours de partie reste à développer et tester.
 
+### Phase 3 — The Ravel Portal
+
+- Accueil illustré aux couleurs du Codex et navigation dédiée aux personnages, aventures, Codex et communauté.
+- Barre de lancement permanente, avec sélection de serveur persistante et statut HTTP indicatif ; action Jouer accessible également depuis le Codex intégré.
+- Raccourcis directs vers les pages existantes du Codex, qui conserve l’authentification, les données et les droits. Les actualités restent accessibles sur le site officiel.
+- Aucun service payant supplémentaire, aucune modification du CODEXV1 et aucun changement des politiques de sécurité natives.
+
+Voir [le design et la validation du portail](docs/the-ravel-portal.md). Le rendu natif et les liens de l’instance déployée doivent être vérifiés avant distribution.
+
 ### Ressources et Codex
 
 Le Codex reste accessible dans sa propre vue intégrée. L'authentification est celle du site : le launcher ne récupère pas automatiquement les données du Codex.

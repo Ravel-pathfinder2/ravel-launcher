@@ -2,6 +2,8 @@
 
 ## 0.3.0-alpha.1 — en préparation
 
+- Phase 3 : The Ravel Portal, illustration originale, nouvelle navigation contextuelle, liens vers le Codex et quai de lancement permanent. Sélection de serveur locale ; version affichée depuis le manifeste.
+
 - Pipeline Windows NSIS : installation utilisateur courant, blason Ravel, langues française et anglaise, contrôle des deux formats et de leurs empreintes.
 - Le ZIP portable et le setup proviennent du même exécutable x64 ; compilation du setup dans les contrôles CI, sans artefact de PR.
 - Signature et mises à jour automatiques restent désactivées. Publication après test manuel sur Windows.
