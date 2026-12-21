@@ -40,6 +40,12 @@ Le script construit le frontend, puis le setup et le ZIP à partir du même buil
 
 La CI de développement compile aussi le setup sans téléverser les binaires sur les PR. Le pipeline de release crée un brouillon seulement après les tests et la compilation ; le mainteneur décide de la publication après cette checklist. Aucun runner hébergé n'est utilisé tant que le dépôt est privé. Les quatre fichiers de distribution temporaires sont limités ensemble à 100 Mio pour 24 h. Les signatures updater et Authenticode restent distinctes.
 
+## Vérification manuelle des nouvelles versions
+
+Le panneau Paramètres → Mises à jour effectue une vérification volontaire des métadonnées des 30 publications récentes du dépôt public GitHub. Le numéro installé provient du manifeste Rust ; la sélection utilise SemVer et ignore brouillons, tags non conformes, versions non publiées, rétrogradations et préversions pour un client stable. Les demandes réseau sont limitées en durée et en taille, sans redirection ni jeton embarqué. En cas d'erreur réseau ou HTTP, le launcher indique que la vérification est indisponible plutôt que de prétendre être à jour.
+
+Cette étape ne télécharge aucun installateur, n'accepte aucune URL retournée par GitHub et ne valide pas de signature. Le bouton de consultation ouvre uniquement la page officielle des releases. Le contrôle automatique, le manifeste signé, la signature et l'installation restent à réaliser.
+
 ## Étape suivante : mises à jour signées
 
 Utiliser le plugin updater Tauri 2 avec un manifeste statique hébergé dans GitHub Releases publiques (HTTPS). Aucun serveur dédié, jeton GitHub embarqué, exécutable de mise à jour maison ou vérification de signature désactivée.
@@ -55,3 +61,4 @@ Exigences avant activation :
 - Ne pas déclencher l'updater sur ZIP portable tant que son comportement n'a pas été validé. Ne pas livrer de binaire auto-mis-à-jour tant que la chaîne de confiance n'est pas opérationnelle.
 
 Références : [installateur Windows Tauri](https://v2.tauri.app/distribute/windows-installer/), [configuration Tauri](https://v2.tauri.app/reference/config/), [updater Tauri](https://v2.tauri.app/plugin/updater/).
+

@@ -2,6 +2,7 @@ import {invoke} from '@tauri-apps/api/core';
 Object.assign(window,{
  ravel:{
   serverAvailability:(url:string)=>invoke<'responding'|'http-error'|'unreachable'>('server_availability',{url}),
+  checkUpdates:()=>invoke<string|null>('check_updates'),
   openServer:(url:string)=>invoke<void>('open_view',{url,kind:'foundry'}),
   openResource:(url:string)=>invoke<void>('open_resource',{url}),
   openCodex:(url:string)=>invoke<void>('open_view',{url,kind:'codex'}),
@@ -17,3 +18,4 @@ Object.assign(window,{
  }
 });
 void import('./main');
+

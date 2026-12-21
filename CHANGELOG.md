@@ -1,5 +1,9 @@
 # Changelog
 
+## À venir — préparation des mises à jour
+
+- Recherche manuelle des nouvelles versions publiées depuis Paramètres, avec sélection SemVer compatible stable/préversion et accès aux releases officielles. Aucun téléchargement, aucune installation ni signature automatique.
+
 ## 0.3.0-alpha.2 — en préparation
 
 ### Expérience en partie
@@ -74,3 +78,4 @@
 ### Limitations
 
 Alpha non signée. Compatibilité Foundry, logo officiel et tests Windows à finaliser. Pas de mise à jour automatique. Dépôt privé : accès GitHub nécessaire. Aucune modification du CODEXV1.
+
