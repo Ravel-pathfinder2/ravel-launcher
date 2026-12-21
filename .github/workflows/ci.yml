@@ -1,5 +1,13 @@
 name: CI
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -7,8 +15,11 @@ jobs:
     # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
     if: ${{ toJSON(github.event.repository.private) == 'false' }}
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

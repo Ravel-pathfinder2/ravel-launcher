@@ -158,7 +158,7 @@ npm start
 | `npm run tauri:build` | Compilation de l'exécutable Rust |
 | `npm run package:win` | ZIP Windows portable (sur Windows) |
 
-Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les artefacts CI sont conservés sept jours.
+Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les pull requests ne téléversent pas de ZIP ; les artefacts volontaires et intermédiaires de release sont limités à 100 Mio et conservés 24 h. Aucun cache de compilation Actions n'est publié.
 
 Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédiées pour les fonctionnalités. Les changements passent par pull request et tests avant fusion.
 

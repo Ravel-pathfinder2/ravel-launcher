@@ -1,6 +1,11 @@
 name: Tauri Rust desktop
 on:
   workflow_dispatch:
+    inputs:
+      upload_windows_artifact:
+        description: 'Conserver le ZIP Windows pendant 24 h (validation manuelle)'
+        type: boolean
+        default: false
   pull_request:
     branches: [dev]
     paths:
@@ -14,6 +19,9 @@ on:
       - 'tsconfig.json'
       - 'public/**'
       - '.github/workflows/tauri-prototype.yml'
+concurrency:
+  group: native-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -24,13 +32,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
       - name: Install JS dependencies
         run: npm ci
       - name: Run existing interface tests
@@ -53,14 +60,22 @@ jobs:
       - name: Package and verify portable launcher
         shell: pwsh
         run: ./scripts/package-tauri-win.ps1
+      - name: Check optional artifact size
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true
+        shell: pwsh
+        run: |
+          $size = (Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.zip | Measure-Object Length -Sum).Sum
+          if ($size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget' }
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true
         with:
           name: Ravel-Launcher-Tauri-Windows-x64
-          retention-days: 7
+          retention-days: 1
           path: |
             release/Ravel-Launcher-Tauri-*-windows-x64.zip
             release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
             embedded-icon.png
+          if-no-files-found: error
 
   unix:
     # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
@@ -83,6 +98,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install Linux native dependencies
         if: runner.os == 'Linux'
         run: |
@@ -92,9 +109,6 @@ jobs:
         with:
           node-version: '22'
       - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
       - name: Install JS dependencies
         run: npm ci
       - name: Run existing interface tests

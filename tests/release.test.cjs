@@ -20,6 +20,8 @@ test('both Windows pipelines use the same verified Tauri package script',()=>{
 test('release drafts use verified matching tags and checksums, never upload over existing releases',()=>{
  const y=read('.github/workflows/windows-portable.yml');
  assert.match(y,/Tag must match package version/);
+ assert.match(y,/git merge-base --is-ancestor HEAD origin\/main/);
+ assert.match(y,/Tag must point to a commit on main/);
  assert.match(y,/cargo test --release/);
  assert.match(y,/sha256sum -c/);
  assert.match(y,/--verify-tag --draft/);
