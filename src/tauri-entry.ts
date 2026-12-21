@@ -7,6 +7,7 @@ Object.assign(window,{
   openCodex:(url:string)=>invoke<void>('open_view',{url,kind:'codex'}),
   closeServer:()=>invoke<void>('close_view'),
   reloadServer:()=>invoke<void>('reload_view'),
+  setImmersive:(enabled:boolean)=>invoke<void>('set_immersive',{enabled}),
   toggleFullscreen:()=>invoke<void>('toggle_fullscreen'),
   navigateView:(direction:'back'|'forward')=>invoke<void>('navigate_view',{direction}),
   saveAccess:(data:{identifier:string;key:string})=>invoke<void>('save_access',{data}),

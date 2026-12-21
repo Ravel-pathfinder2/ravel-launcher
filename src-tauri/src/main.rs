@@ -1,5 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-use std::sync::{atomic::{AtomicU64, Ordering}, Mutex};
+use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
     webview::{NewWindowResponse, PermissionResponse, WebviewBuilder},
     AppHandle, LogicalPosition, LogicalSize, Manager, State, WebviewUrl, WindowEvent,
@@ -8,7 +8,7 @@ use tauri::{
 static VIEW_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Default)]
-struct CurrentView(Mutex<Option<(String, String, String, bool)>>);
+struct CurrentView(Mutex<Option<(String, String, String, bool)>>, AtomicBool);
 
 fn authorized(caller: &tauri::webview::Webview) -> Result<(), String> {
     if caller.label() != "main" {
@@ -81,8 +81,9 @@ fn resize_current(app: &AppHandle, current: &CurrentView) {
     let (Some(window), Some(view)) = (app.get_window("main"), app.get_webview(&label)) else { return; };
     if let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) {
         let logical = size.to_logical::<f64>(scale);
-        let _ = view.set_position(LogicalPosition::new(0., 64.));
-        let _ = view.set_size(LogicalSize::new(logical.width.max(1.), (logical.height - 64.).max(1.)));
+        let toolbar = if current.1.load(Ordering::Relaxed) { 32. } else { 64. };
+        let _ = view.set_position(LogicalPosition::new(0., toolbar));
+        let _ = view.set_size(LogicalSize::new(logical.width.max(1.), (logical.height - toolbar).max(1.)));
     }
 }
 
@@ -93,6 +94,7 @@ async fn open_view(
 ) -> Result<(), String> {
     authorized(&caller)?;
     let address = valid_url(&url, &kind)?;
+    current.1.store(false, Ordering::Relaxed);
     let origin = address.origin();
     let canonical = address.to_string();
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
@@ -145,6 +147,7 @@ fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_
             close_current(&app, &current)?;
         }
     }
+    current.1.store(false, Ordering::Relaxed);
     let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     if window.is_fullscreen().map_err(|e| e.to_string())? {
         window.set_fullscreen(false).map_err(|e| e.to_string())?;
@@ -158,6 +161,22 @@ fn active(app: &AppHandle, current: &CurrentView) -> Result<tauri::webview::Webv
     let label = current.0.lock().map_err(|_| "État indisponible")?
         .as_ref().filter(|(_, _, _, visible)| *visible).map(|(label, _, _, _)| label.clone()).ok_or("Aucune vue ouverte")?;
     app.get_webview(&label).ok_or("Vue indisponible".into())
+}
+
+#[tauri::command]
+fn set_immersive(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, enabled: bool) -> Result<(), String> {
+    authorized(&caller)?;
+    let view = active(&app, &current)?;
+    let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
+    let logical = window.inner_size().map_err(|e| e.to_string())?.to_logical::<f64>(window.scale_factor().map_err(|e| e.to_string())?);
+    let toolbar = if enabled { 32. } else { 64. };
+    view.set_position(LogicalPosition::new(0., toolbar)).map_err(|e| e.to_string())?;
+    if let Err(error) = view.set_size(LogicalSize::new(logical.width.max(1.), (logical.height - toolbar).max(1.))) {
+        resize_current(&app, &current);
+        return Err(error.to_string());
+    }
+    current.1.store(enabled, Ordering::Relaxed);
+    Ok(())
 }
 
 #[tauri::command]
@@ -291,7 +310,7 @@ fn main() {
     tauri::Builder::default()
         .manage(CurrentView::default())
         .invoke_handler(tauri::generate_handler![
-            open_view, close_view, reload_view, navigate_view, toggle_fullscreen,
+            open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
             clear_session, save_access, access_status, clear_access, server_availability, open_resource
         ])
         .on_window_event(|window, event| {
