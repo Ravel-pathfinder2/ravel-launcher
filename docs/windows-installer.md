@@ -1,4 +1,4 @@
-# Installation Windows et mises à jour — chantier 0.3.0-alpha.1
+# Installation Windows et mises à jour — chantier 0.3.0-alpha.2
 
 ## Installateur Windows x64 (à valider)
 
@@ -32,7 +32,7 @@ Le script construit le frontend, puis le setup et le ZIP à partir du même buil
 - [ ] Installer sur un compte Windows de test, sans droits admin.
 - [ ] Vérifier le chemin d'installation, le blason, le menu Démarrer et l'expérience FR/EN.
 - [ ] Vérifier le comportement avec et sans WebView2.
-- [ ] Démarrer, ouvrir une table Foundry de test, accéder aux liens de ressources et revenir au launcher.
+- [ ] Démarrer, ouvrir une table Foundry de test et exécuter le [protocole de validation du mode jeu](game-validation.md).
 - [ ] Tester le profil, stockage sécurisé et persistance ; ne pas utiliser de données réelles.
 - [ ] Tester une mise à niveau par réinstallation, puis une désinstallation. Ne pas supprimer de données utilisateur ou d'accès stockés sans consentement.
 - [ ] Documenter les avertissements concernant l'absence de signature Authenticode ; ne jamais demander de désactiver les protections.
