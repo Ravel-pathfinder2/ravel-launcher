@@ -67,7 +67,6 @@ function App(){
  const [immersive,setImmersive]=useState(false),[immersiveBusy,setImmersiveBusy]=useState(false);
  const [autoHide,setAutoHide]=useState(false),[hovered,setHovered]=useState(false),[keyboardFocus,setKeyboardFocus]=useState(false);
  const [resizeFailed,setResizeFailed]=useState(false);
- const pendingResize=React.useRef<Promise<void>|null>(null);
  const toolbarRef=React.useRef<HTMLDivElement>(null);
  React.useEffect(()=>{
   const clearToolbarFocus=()=>{setHovered(false);setKeyboardFocus(false)};
@@ -88,16 +87,15 @@ function App(){
   if(target===null)return;
   const current=request.current;
   const timeout=window.setTimeout(()=>{
-   if(current!==request.current||pendingResize.current)return;
+   if(current!==request.current)return;
+   const pending=operations.current.resize(()=>window.ravel.setImmersive(target));
+   if(!pending)return;
    setImmersiveBusy(true);
-   const pending=window.ravel.setImmersive(target);
-   pendingResize.current=pending;
    void pending.then(()=>{
     setImmersive(target);
    },()=>{
     if(current===request.current){setResizeFailed(true);setGameResourceError('Mode immersif indisponible.');}
    }).finally(()=>{
-    if(pendingResize.current===pending)pendingResize.current=null;
     setImmersiveBusy(false);
    });
   },target?TOOLBAR_HIDE_MS:TOOLBAR_REVEAL_MS);
@@ -124,7 +122,7 @@ function App(){
   finally{if(current===request.current)setBusy(false)}
  }
  async function leaveGame(target?:Page){
-  const pending=operations.current.close(async()=>{await pendingResize.current?.catch(()=>{});await window.ravel.closeServer()});
+  const pending=operations.current.close(()=>window.ravel.closeServer());
   if(!pending)return false;
   request.current++;setClosing(true);setBusy(true);setGameResourceError('');
   try{
