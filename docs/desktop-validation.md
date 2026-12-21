@@ -2,7 +2,7 @@
 
 ## CI
 
-Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les artefacts sont conservés sept jours ; réaliser les validations localement tant que le dépôt est privé.
+Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les pull requests n'envoient pas de ZIP. Pour un test Windows, déclencher `Tauri Rust desktop` manuellement avec `upload_windows_artifact` ; le ZIP temporaire est limité à 100 Mio et à 24 h. Réaliser les validations localement tant que le dépôt est privé.
 
 Le workflow `Tauri Rust desktop` compile et exécute les tests existants sur Windows x64, macOS Apple Silicon (arm64), macOS Intel (x64) et Ubuntu 24.04 x64. La vérification native comprend la compilation de l'interface, les tests Rust et la création de l'exécutable en release. Les échecs d'une cible Unix n'annulent pas les autres.
 
