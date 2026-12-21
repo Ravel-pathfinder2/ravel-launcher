@@ -26,7 +26,7 @@ Le launcher **ne remplace ni le Codex ni Foundry**. Il ne gère pas les personna
 - Serveurs officiels Ravel : le serveur 1 est le hub de personnages ; les serveurs 2, 3 et 4 accueillent les parties.
 - Indicateur HTTP à côté de chaque serveur officiel et du favori, sans empêcher de jouer en cas d'anomalie.
 - Ajout, modification et suppression de serveurs personnels ; préférences stockées localement.
-- Foundry intégré dans une vue web native isolée, avec retour au launcher, rechargement et plein écran (F11 lorsque la barre locale a le focus).
+- Foundry intégré dans une vue web native isolée, avec retour au launcher, rechargement et plein écran (F11 depuis la barre locale ; raccourci natif depuis la vue de jeu sous Windows).
 - Écran d'ouverture aux couleurs de Ravel ; en cas d'échec de la commande d'ouverture, nouvelle tentative ou accès à Ravel Status. La détection des erreurs de navigation internes au moteur et des interruptions en cours de partie reste à développer et tester.
 
 ### Phase 3 — The Ravel Portal
@@ -51,7 +51,9 @@ Le Codex reste accessible dans sa propre vue intégrée. L'authentification est 
 | Pathbuilder 2e | Création de personnages |
 | Demiplane / Pathfinder Nexus | Ressources et outils Pathfinder |
 
-Ces six raccourcis sont disponibles dans **Ressources** et, via leurs icônes, dans la barre supérieure pendant une partie. Ils s'ouvrent dans le navigateur par défaut, sans recharger ni fermer la table (le navigateur choisit fenêtre ou onglet). Les favoris sont épinglables et réorganisables sur l'accueil. Les liens personnels sont modifiables localement ; seules les URL HTTPS sans identifiants sont acceptées pour les ressources.
+Ces six raccourcis sont disponibles dans **Ressources** et, via leurs icônes ou monogrammes distinctifs, dans la barre supérieure pendant une partie. Ils s'ouvrent dans le navigateur par défaut, sans recharger ni fermer la table (le navigateur choisit fenêtre ou onglet). Les favoris sont épinglables et réorganisables sur l'accueil. Les liens personnels sont modifiables localement ; seules les URL HTTPS sans identifiants sont acceptées pour les ressources.
+
+En partie, **Immersif** active la réduction automatique de la barre (32 px hors survol, 64 px au survol). **Épingler la barre** la maintient visible ; le retour au launcher et le plein écran restent accessibles même en mode réduit. Ravel Status peut être ouvert depuis la barre sans fermer la session Foundry. La reprise du même serveur réaffiche cette session ; changer de service ou effacer ses données peut la fermer.
 
 Le catalogue intégré, son blason Ravel et ses monogrammes locaux sont documentés dans [docs/resource-icons.md](docs/resource-icons.md).
 
@@ -118,7 +120,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 
 - Fonds d'écran saisonniers et événementiels, fournis par Ravel ou sous licence autorisée.
 - Jingle original de lancement, facultatif et silencieux par défaut.
-- Mode immersif masquant la barre supérieure, avec moyen de retour évident, à valider dans les vues web natives.
+- Validation sur Windows du raccourci F11 depuis Foundry, du survol de la barre immersive, du retour à la table et des glisser-déposer.
 
 ### Pré-requis externes
 
@@ -197,3 +199,4 @@ Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédi�
 Projet maintenu par Saurusius pour la communauté Ravel. Le code et la documentation originale sont sous [licence MIT](LICENSE). Le blason et le logo Ravel sont redistribués avec l'autorisation de Ravel ; les marques restent réservées. Voir [NOTICE.md](NOTICE.md). Foundry VTT, Pathfinder et les services tiers appartiennent à leurs titulaires respectifs.
 
 *Votre aventure continue.*
+
