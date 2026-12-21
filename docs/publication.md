@@ -1,6 +1,6 @@
-# Checklist d'ouverture publique
+# Checklist de publication et de distribution
 
-Le dépôt reste privé tant que le mainteneur n'a pas validé ces vérifications. Aucune action facturable ou changement de visibilité automatique.
+Le nouveau dépôt est public depuis le 21 décembre 2026 ; le dépôt d'archive reste privé. Les vérifications restantes bloquent la publication d'un binaire, pas la lecture du code. Aucune option payante ne doit être activée.
 
 ## Droits et sécurité
 
@@ -8,8 +8,9 @@ Le dépôt reste privé tant que le mainteneur n'a pas validé ces vérification
 - [x] Confirmer auprès du mainteneur les droits de redistribution du blason Ravel ; remplacer les favicons tierces par des monogrammes et mettre à jour NOTICE.md.
 - [ ] Relire LICENSE et NOTICE.md dans le dépôt définitif.
 - [ ] Vérifier les licences des dépendances npm et Cargo et préparer les notices de distribution nécessaires.
-- [ ] Publier uniquement dans un dépôt indépendant initialisé à neuf ; conserver l'ancien dépôt et son historique en privé. Ne transférer ni anciens commits, ni tags, ni issues, PR, journaux ou artefacts.
-- [ ] Contrôler toutes les adresses d'auteur et de committer du nouvel historique (noreply), les sources et métadonnées à la recherche de secrets et données privées. Révoquer tout secret éventuellement exposé.
+- [x] Publier uniquement dans un dépôt indépendant initialisé à neuf ; conserver l'ancien dépôt et son historique en privé. Aucun ancien commit, tag, issue, PR, journal ou artefact transféré.
+- [x] Contrôler les adresses d'auteur et de committer du nouvel historique initial : uniquement adresses GitHub sans e-mail personnel.
+- [ ] Poursuivre la revue des sources et métadonnées lors de chaque changement ; révoquer tout secret éventuellement exposé.
 - [ ] Relire les URLs de services Ravel, la documentation, les issues, les PR, les logs et artefacts qui deviendraient accessibles au public.
 - [ ] Valider l'isolation des vues web, les permissions Tauri et le coffre natif. Aucun accès automatique à CODEXV1.
 
@@ -23,8 +24,8 @@ Le dépôt reste privé tant que le mainteneur n'a pas validé ces vérification
 ## Distribution
 
 - [ ] Valider le build, tester réellement Windows et fusionner `dev` vers `main` via PR.
-- [ ] Confirmer explicitement le passage en public, après audit des points précédents.
+- [x] Passage en public confirmé par le mainteneur ; ancien dépôt vérifié privé.
 - [ ] Vérifier les règles de protection après ouverture. Ne publier qu'une release construite depuis le commit exact de distribution.
 - [ ] Vérifier la checklist du guide des releases et publier la préversion manuellement lorsque prête.
 
-Les documents de contribution ne remplacent pas des protections GitHub effectives ; ces paramètres restent à appliquer et vérifier par le mainteneur. Un dépôt privé ne doit pas consommer de runners hébergés pour ce projet.
+Les documents de contribution ne remplacent pas des protections GitHub effectives ; ces paramètres restent à appliquer et vérifier par le mainteneur. Un dépôt privé ne doit pas consommer de runners hébergés pour ce projet. Aucun cache de compilation n'est publié, les PR ne produisent pas d'artefact persistant et les ZIP temporaires à la demande sont limités à 100 Mio et à 24 h. Vérifier également les budgets GitHub du compte : les quotas de stockage sont partagés avec les autres dépôts.

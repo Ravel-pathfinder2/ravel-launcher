@@ -36,6 +36,17 @@ test('hosted CI and package jobs fail closed while the repository is private',()
  for(const [file,count] of [['ci.yml',1],['tauri-prototype.yml',2],['windows-portable.yml',2]]){
   const source=fs.readFileSync('.github/workflows/'+file,'utf8');
   assert.equal(source.split(guard).length-1,count,file);
-  if(file!=='ci.yml') assert.match(source,/retention-days: 7/);
+  if(file!=='ci.yml') {
+   assert.match(source,/retention-days: 1/);
+   assert.match(source,/100MB/);
+  }
+  assert.doesNotMatch(source,/rust-cache|actions\/cache/);
+  assert.match(source,/persist-credentials: false/);
  }
+});
+
+test('PR native builds never create paid-storage artifacts; manual upload is opt-in',()=>{
+ const source=fs.readFileSync('.github/workflows/tauri-prototype.yml','utf8');
+ assert.match(source,/upload_windows_artifact:[\s\S]*?default: false/);
+ assert.match(source,/uses: actions\/upload-artifact@v4\s+if: github\.event_name == 'workflow_dispatch' && inputs\.upload_windows_artifact == true/);
 });
