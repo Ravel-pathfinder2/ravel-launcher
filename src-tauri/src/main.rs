@@ -1,4 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod release_check;
+
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
     webview::{NewWindowResponse, PermissionResponse, WebviewBuilder},
@@ -366,12 +368,23 @@ async fn server_availability(caller: tauri::webview::Webview, url: String) -> Re
     }
 }
 
+#[tauri::command]
+async fn check_updates(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<Option<String>, String> {
+    authorized(&caller)?;
+    let playing = current.0.lock().map_err(|_| "État indisponible")?
+        .as_ref().is_some_and(|(_, _, _, visible)| *visible);
+    if playing {
+        return Err("Revenez au launcher avant de vérifier les mises à jour.".into());
+    }
+    release_check::check_for_update().await
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(CurrentView::default())
         .invoke_handler(tauri::generate_handler![
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
-            clear_session, save_access, access_status, clear_access, server_availability, open_resource
+            clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates
         ])
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
@@ -427,4 +440,5 @@ mod tests {
         assert_ne!(profile("codex"), profile("foundry"));
     }
 }
+
 
