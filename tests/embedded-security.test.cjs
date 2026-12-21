@@ -31,10 +31,17 @@ test('Tauri session reset is scoped, validates the caller, and closes its tempor
 test('each native command exposed by the UI has a local-caller guard',()=>{
  const commands=[...bridge.matchAll(/invoke(?:<[^>]+>)?\('([^']+)'/g)].map(m=>m[1]);
  const registered=native.split('tauri::generate_handler![')[1].split(']')[0].split(',').map(name=>name.trim()).filter(Boolean);
- assert.deepEqual([...new Set(commands)].sort(),registered.sort());
- for(const name of new Set(commands)){
-  const handler=native.split('fn '+name+'(')[1]?.split('#[tauri::command]')[0];
+ const sources={discord_auth:fs.readFileSync('src-tauri/src/discord_auth.rs','utf8')};
+ const names=registered.map(path=>path.split('::').at(-1));
+ assert.deepEqual([...new Set(commands)].sort(),names.sort());
+ for(const path of registered){
+  const parts=path.split('::');
+  assert.ok(parts.length===1||parts.length===2,path);
+  const name=parts.at(-1),source=parts.length===1?native:sources[parts[0]];
+  assert.ok(source,'Module de commande inconnu : '+path);
+  const handler=source.split('fn '+name+'(')[1]?.split('#[tauri::command]')[0];
   assert.ok(handler,name);
   assert.match(handler,/authorized\(&caller\)\?/,name);
  }
+
 });
