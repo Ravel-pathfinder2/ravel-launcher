@@ -1,0 +1,12 @@
+{
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": false,
+    "category": "Game",
+    "icon": [
+      "target/ravel-icons/icon.icns",
+      "target/ravel-icons/128x128.png",
+      "target/ravel-icons/128x128@2x.png"
+    ]
+  }
+}
