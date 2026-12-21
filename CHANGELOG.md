@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0-alpha.2 — en préparation
+
+### Expérience en partie
+
+- Plein écran natif et raccourci F11 depuis la vue Foundry sous Windows ; bouton accessible depuis la barre locale sur les plateformes prises en charge.
+- Retour au launcher conservant la vue Foundry en mémoire ; sélection du même serveur pour la réafficher sans rechargement. Changer de service ou effacer une session peut fermer cette vue.
+- Activation du glisser-déposer HTML dans la vue intégrée en désactivant l'interception native de Tauri (compatibilité à vérifier en partie).
+- Mode immersif rétractable hors survol, barre épinglable, retour et plein écran toujours accessibles ; opérations natives d'ouverture, de redimensionnement et de fermeture sérialisées.
+- Six raccourcis d'intégrations différenciés par des marques locales, ouverture dans le navigateur par défaut, accès à Ravel Status depuis la barre.
+- Tests automatisés des transitions de vue et du filtrage des répétitions de F11.
+
+### Distribution
+
+- Version synchronisée entre les manifestes JavaScript et Rust/Tauri ; vérification automatisée de cette cohérence et notes de release dédiées.
+- Installateur NSIS et ZIP Windows x64, chacun avec son SHA-256 ; préversion non signée, validation réelle du mode jeu et de l'installation requise avant publication.
+- Aucun changement du CODEXV1, aucune permission IPC ajoutée aux vues distantes, aucune mise à jour automatique activée.
+
 ## 0.3.0-alpha.1 — en préparation
 
 - Phase 3 : The Ravel Portal, illustration originale, nouvelle navigation contextuelle, liens vers le Codex et quai de lancement permanent. Sélection de serveur locale ; version affichée depuis le manifeste.
