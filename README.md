@@ -100,6 +100,11 @@ Le dépôt de publication est public. À ce jour, aucune release GitHub n'est pu
 
 Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
 
+### Vérification des mises à jour
+
+Dans **Paramètres → Mises à jour**, la recherche manuelle consulte les publications récentes du dépôt officiel GitHub sans authentification ni clé embarquée. Un client stable ne propose que les versions stables ; une préversion peut proposer une version stable ou une préversion plus récente. La recherche ne télécharge aucun fichier et ne lance aucune installation. Les versions sont accessibles par le lien vers les releases officielles. L'updater signé reste désactivé.
+
+
 Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) prévoit la production d'un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
@@ -199,4 +204,5 @@ Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédi�
 Projet maintenu par Saurusius pour la communauté Ravel. Le code et la documentation originale sont sous [licence MIT](LICENSE). Le blason et le logo Ravel sont redistribués avec l'autorisation de Ravel ; les marques restent réservées. Voir [NOTICE.md](NOTICE.md). Foundry VTT, Pathfinder et les services tiers appartiennent à leurs titulaires respectifs.
 
 *Votre aventure continue.*
+
 
