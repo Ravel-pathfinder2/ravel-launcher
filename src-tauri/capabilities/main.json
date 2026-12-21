@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Local Ravel UI only; remote Codex and Foundry child views get no commands.",
+  "webviews": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}

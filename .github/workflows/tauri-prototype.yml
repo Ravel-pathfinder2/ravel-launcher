@@ -1,0 +1,115 @@
+name: Tauri Rust desktop
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'src-tauri/**'
+      - 'src/**'
+      - 'tauri.html'
+      - 'vite.tauri.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - 'tsconfig.json'
+      - 'public/**'
+      - '.github/workflows/tauri-prototype.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
+    if: ${{ toJSON(github.event.repository.private) == 'false' }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Run existing interface tests
+        run: npm test
+      - name: Compile React interface
+        run: npm run tauri:ui
+      - name: Run native Rust tests
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml
+      - name: Build Tauri/Rust executable
+        run: cargo build --release --manifest-path src-tauri/Cargo.toml
+      - name: Archive portable Windows launcher
+        shell: pwsh
+        run: |
+          $exe = Get-Item src-tauri/target/release/ravel-launcher-tauri.exe
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName)
+          if ($null -eq $icon) { throw "Executable icon missing" }
+          $icon.ToBitmap().Save((Join-Path $PWD "embedded-icon.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+          $icon.Dispose()
+      - name: Package and verify portable launcher
+        shell: pwsh
+        run: ./scripts/package-tauri-win.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ravel-Launcher-Tauri-Windows-x64
+          retention-days: 7
+          path: |
+            release/Ravel-Launcher-Tauri-*-windows-x64.zip
+            release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
+            embedded-icon.png
+
+  unix:
+    # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
+    if: ${{ toJSON(github.event.repository.private) == 'false' }}
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            label: macOS arm64
+            arch: arm64
+          - runner: macos-15-intel
+            label: macOS x64
+            arch: x64
+          - runner: ubuntu-24.04
+            label: Linux x64
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux native dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Install JS dependencies
+        run: npm ci
+      - name: Run existing interface tests
+        run: npm test
+      - name: Compile React interface
+        run: npm run tauri:ui
+      - name: Run native Rust tests
+        run: cargo test --release --manifest-path src-tauri/Cargo.toml
+      - name: Build native Tauri/Rust executable
+        run: cargo build --release --manifest-path src-tauri/Cargo.toml
+      - name: Inspect executable (compile validation only)
+        shell: bash
+        run: |
+          exe=src-tauri/target/release/ravel-launcher-tauri
+          test -x "$exe"
+          file "$exe"
+          wc -c "$exe"
+          uname -m

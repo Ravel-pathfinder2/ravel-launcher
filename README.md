@@ -1,1 +1,179 @@
-# ravel-launcher
+<div align="center">
+
+<img src="src-tauri/icons/icon.png" alt="Blason Ravel" width="128"/>
+
+# Ravel Launcher
+
+**Le Codex raconte le monde. Le launcher vous y emmène.**
+
+Client desktop indépendant pour la communauté Ravel et ses parties Pathfinder 2e sur Foundry VTT.
+
+**V0.2.0-alpha.2 · Tauri 2 / Rust · React / TypeScript**
+
+</div>
+
+## L'objectif
+
+Ravel Launcher est la porte d'entrée vers les aventures de Ravel : choisissez votre serveur, jouez dans une fenêtre dédiée et retrouvez vos outils sans perdre votre session. Son identité visuelle reprend les couleurs officielles du Codex, dans une ambiance de launcher de jeu.
+
+Le launcher **ne remplace ni le Codex ni Foundry**. Il ne gère pas les personnages, les quêtes, le calendrier, le lore ou les permissions. Il est développé dans son propre dépôt ; aucune modification de CODEXV1 ou de Foundry n'est nécessaire.
+
+## Fonctionnalités actuelles
+
+### Jouer
+
+- Serveur favori accessible en un clic depuis l'accueil.
+- Serveurs officiels Ravel : le serveur 1 est le hub de personnages ; les serveurs 2, 3 et 4 accueillent les parties.
+- Indicateur HTTP à côté de chaque serveur officiel et du favori, sans empêcher de jouer en cas d'anomalie.
+- Ajout, modification et suppression de serveurs personnels ; préférences stockées localement.
+- Foundry intégré dans une vue web native isolée, avec retour au launcher, rechargement et plein écran (F11 lorsque la barre locale a le focus).
+- Écran d'ouverture aux couleurs de Ravel ; en cas d'échec de la commande d'ouverture, nouvelle tentative ou accès à Ravel Status. La détection des erreurs de navigation internes au moteur et des interruptions en cours de partie reste à développer et tester.
+
+### Ressources et Codex
+
+Le Codex reste accessible dans sa propre vue intégrée. L'authentification est celle du site : le launcher ne récupère pas automatiquement les données du Codex.
+
+| Raccourci | Utilisation |
+| --- | --- |
+| Ravel Codex | Portail communautaire |
+| Ravel Fandom | Encyclopédie de Ravel |
+| PathfinderWiki | Univers de Pathfinder |
+| Archives of Nethys | Référentiel de règles |
+| Pathbuilder 2e | Création de personnages |
+| Demiplane / Pathfinder Nexus | Ressources et outils Pathfinder |
+
+Ces six raccourcis sont disponibles dans **Ressources** et, via leurs icônes, dans la barre supérieure pendant une partie. Ils s'ouvrent dans le navigateur par défaut, sans recharger ni fermer la table (le navigateur choisit fenêtre ou onglet). Les favoris sont épinglables et réorganisables sur l'accueil. Les liens personnels sont modifiables localement ; seules les URL HTTPS sans identifiants sont acceptées pour les ressources.
+
+Le catalogue intégré, son blason Ravel et ses monogrammes locaux sont documentés dans [docs/resource-icons.md](docs/resource-icons.md).
+
+### Ravel Status et dépannage
+
+Ravel Status centralise six services : le site web public, le Codex, le hub de personnages et les trois serveurs de jeu. Un résumé est disponible sur l'accueil et les badges individuels sur Jouer.
+
+- Actualisation automatique chaque minute sur le launcher visible et actualisation manuelle.
+- Un seul cycle partagé ; les contrôles ne démarrent pas pendant une partie ni dans le Codex intégré.
+- Délais de cinq secondes, requêtes HTTP natives Tauri limitées aux six adresses officielles, sans accès ni suivi des redirections. Les serveurs personnels et le Codex personnalisé ne sont pas sondés.
+- « En ligne » signifie que l'adresse répond en HTTP (succès ou redirection), pas qu'une partie ou l'authentification est effectivement disponible.
+- Redémarrage quotidien annoncé des serveurs de jeu 2, 3 et 4 à **10 h, heure de Paris**, hors hub. Il s'agit d'une information, pas d'une commande de redémarrage ni d'une détection automatique de maintenance.
+- Centre de dépannage : version, moteur, indication réseau, dernier état des six services et rapport texte copiable/exportable à partager volontairement. Aucun cookie, accès, URL personnelle ou journal web n'est collecté dans ce rapport. L'effacement des sessions reste accessible dans Profil, avec confirmation.
+
+### Identité visuelle
+
+- Blason officiel animé au lancement, écran d'apparition d'environ 1,55 s skippable.
+- Ambiance pourpre ou anthracite, illustration d'accueil personnalisable localement.
+- Braises discrètes, transitions de navigation de 210 ms, lueur au survol du bouton Jouer.
+- Animations désactivables ; réduction des animations du système respectée.
+- Aucun effet décoratif dans la vue distante de Foundry ou du Codex.
+
+### Confidentialité
+
+- Profil local ; association Discord non disponible pour le moment.
+- Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
+- Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
+- Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
+
+## Télécharger et tester
+
+**Version alpha : ne pas considérer comme une distribution stable ou signée.**
+
+### Canal officiel : GitHub Releases
+
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Une release prête à tester contient le ZIP `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et son fichier `.sha256`. Décompresser le ZIP, puis lancer `Ravel-Launcher.exe` (Windows x64, WebView2 Runtime requis). Le ZIP est portable, non signé ; aucun installateur ni mise à jour automatique n'est encore disponible.
+
+Tant que le dépôt est privé, les compilations GitHub Actions sont désactivées. Les artefacts de CI sont temporaires et ne remplacent pas une release publiée. Les distributions sont compilées depuis un commit validé du dépôt de publication.
+
+Le workflow [Windows portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
+
+Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
+
+## Feuille de route
+
+Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de sortie ni des fonctionnalités déjà garanties.
+
+| Jalon | Objectif | État |
+| --- | --- | --- |
+| **0.2.0** | Finaliser l'expérience alpha, écran d'ouverture / récupération, dépannage, lueur du bouton Jouer et validation en partie | En cours |
+| **0.3.0** | Installateur et mises à jour signées ; téléchargement sécurisé, notes de version, redémarrage après confirmation | À faire |
+| **0.4.0** | Gestion fiable des déconnexions et erreurs de navigation en cours de partie, reconnexion volontaire et diagnostics améliorés | À faire |
+| **0.5.0** | Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
+| **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
+
+### Finitions validées à planifier
+
+- Fonds d'écran saisonniers et événementiels, fournis par Ravel ou sous licence autorisée.
+- Jingle original de lancement, facultatif et silencieux par défaut.
+- Mode immersif masquant la barre supérieure, avec moyen de retour évident, à valider dans les vues web natives.
+
+### Pré-requis externes
+
+- **Mises à jour** : déterminer un canal HTTPS de distribution accessible aux utilisateurs autorisés, définir le format des installateurs, générer et conserver les clés de signature hors du dépôt, vérifier le mécanisme de mise à jour. Aucun secret GitHub ne sera embarqué dans le client.
+- **Discord** : disposer d'une application Discord Ravel et de son identifiant public, configurer ses visuels ; activité facultative, sans publier de serveur personnel ni d'identité Foundry. La présence ne vaut pas authentification.
+- **Annonces** : disposer d'une source officielle de maintenance dédiée, indépendante du Codex, avec schéma et politique d'expiration. Une absence de données n'est pas la preuve que tous les services fonctionnent.
+
+## Architecture technique
+
+```mermaid
+flowchart TD
+    L[Ravel Launcher - Tauri / Rust] --> UI[React / TypeScript / Vite]
+    L -->|Vue distante isolée| F[Foundry VTT]
+    L -->|Vue distante isolée| C[Codex Ravel]
+    L -->|Coffre natif| V[Accès locaux]
+    L -->|Contrôle HTTP autorisé| S[Ravel Status]
+    UI -->|Navigateur par défaut| R[Ressources externes]
+```
+
+| Composant | Technologie |
+| --- | --- |
+| Moteur desktop | Rust, Tauri 2 |
+| Interface locale | React, TypeScript, Vite et CSS |
+| Windows | WebView2 |
+| macOS | WKWebView |
+| Linux | WebKitGTK |
+| Accès locaux | keyring et coffre du système |
+| CI et compilation | GitHub Actions |
+
+Les droits et l'authentification demeurent contrôlés par les services distants. La webview locale seule reçoit les permissions natives ; les vues distantes ont des règles de navigation d'origine, des ouvertures de fenêtres et permissions refusées. Aucune clé d'API du Codex, aucun identifiant dans les URL, aucun secret en clair dans le dépôt. Le projet reste préliminaire : les tests réels et une revue de sécurité sont nécessaires avant publication stable.
+
+## Développement
+
+### Pré-requis
+
+- Node.js 22 et npm
+- Rust stable
+- Windows : WebView2 Runtime et outils C++ Microsoft / MSVC
+- macOS / Linux : dépendances natives de Tauri (voir le workflow de compilation)
+
+```bash
+npm ci
+npm test
+npm run build
+npm start
+```
+
+| Commande | Fonction |
+| --- | --- |
+| `npm test` | Tests automatisés du launcher |
+| `npm run build` | Vérification TypeScript et build React pour Tauri |
+| `npm start` | Build et lancement local de Tauri |
+| `npm run tauri:build` | Compilation de l'exécutable Rust |
+| `npm run package:win` | ZIP Windows portable (sur Windows) |
+
+Tant que le dépôt reste privé, les jobs GitHub Actions hébergés sont désactivés pour éviter les frais ; effectuer les tests et la compilation localement. Les artefacts CI sont conservés sept jours.
+
+Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédiées pour les fonctionnalités. Les changements passent par pull request et tests avant fusion.
+
+### Documentation
+
+- [Changelog](CHANGELOG.md)
+- [Guide des releases](docs/releases.md)
+- [Choix et migration Tauri](docs/tauri-prototype.md)
+- [Validation desktop](docs/desktop-validation.md)
+- [Stockage sécurisé](docs/secure-storage.md)
+- [Intégration des comptes](docs/account-integration.md)
+- [Icônes et raccourcis](docs/resource-icons.md)
+
+## Licence et crédits
+
+Projet maintenu par Saurusius pour la communauté Ravel. Le code et la documentation originale sont sous [licence MIT](LICENSE). Le blason et le logo Ravel sont redistribués avec l'autorisation de Ravel ; les marques restent réservées. Voir [NOTICE.md](NOTICE.md). Foundry VTT, Pathfinder et les services tiers appartiennent à leurs titulaires respectifs.
+
+*Votre aventure continue.*

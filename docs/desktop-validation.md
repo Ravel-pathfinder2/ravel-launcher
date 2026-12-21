@@ -1,0 +1,26 @@
+# Validation desktop multiplateforme — alpha 0.2.0-alpha.2
+
+## CI
+
+Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les artefacts sont conservés sept jours ; réaliser les validations localement tant que le dépôt est privé.
+
+Le workflow `Tauri Rust desktop` compile et exécute les tests existants sur Windows x64, macOS Apple Silicon (arm64), macOS Intel (x64) et Ubuntu 24.04 x64. La vérification native comprend la compilation de l'interface, les tests Rust et la création de l'exécutable en release. Les échecs d'une cible Unix n'annulent pas les autres.
+
+- Windows conserve le ZIP portable et le SHA256 du workflow existant.
+- macOS et Linux : validation de compilation uniquement ; aucun DMG, AppImage ni publication dans cette PR. Ces binaires ne sont pas distribués tant que l'isolation des sessions n'est pas validée.
+- L'icône PNG RGBA 256×256 est extraite sans modification graphique de l'icône ICO officielle existante.
+- Le fichier de verrouillage npm est suivi, et les installations utilisent `npm ci`. Le verrouillage Cargo reste à ajouter ; les compilations natives ne sont donc pas encore strictement reproductibles. Ne pas traiter des résultats CI comme une certification de sécurité.
+
+## Validation manuelle avant distribution
+
+À effectuer sur des machines ou comptes utilisateurs de test, sans accès Foundry réels, sur chaque plateforme :
+
+- Démarrer l'application et vérifier le rendu, la navigation et la taille de l'interface.
+- Dans Paramètres, enregistrer un identifiant et une clé fictifs, fermer puis relancer l'application, remplacer les accès et les supprimer. Vérifier la persistance dans le coffre natif (Windows Credential Manager, macOS Keychain, Linux Secret Service), l'absence de fichier de secours en clair, et le comportement si le coffre est verrouillé ou absent. Aucun secret réel dans les logs/CI.
+- Vérifier séparément les sessions Codex, Foundry et les préférences locales. **Ne pas utiliser la suppression des sessions sur une installation réelle avant validation de l'isolation.**
+- Linux : `profile_identifier` n'isole pas les webviews ; il faut utiliser des répertoires de données distincts pour les contextes WebKitGTK et vérifier le nettoyage ciblé. Le code actuel ne garantit pas cette séparation.
+- macOS : le profil WKWebsiteDataStore avec identifiant nécessite macOS 14 ou supérieur ; les versions antérieures et le nettoyage ciblé doivent être traités avant distribution.
+- La suppression des données web est asynchrone ; le délai actuel ne prouve pas sa fin. Tester la réouverture et l'absence de cookies restants.
+- La connexion automatique, la sélection Joueur/MJ, Discord et la signature/distribution ne sont pas implémentées ni validées par ce workflow.
+
+Références : https://v2.tauri.app/start/prerequisites/ ; https://docs.rs/tauri/latest/tauri/webview/struct.WebviewBuilder.html ; https://docs.rs/tauri/latest/tauri/webview/struct.Webview.html

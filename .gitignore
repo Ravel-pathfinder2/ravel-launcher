@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ui/
+*.log
+.env*
+
+release/
+
+# Tauri Rust migration
+tauri-dist/
+src-tauri/target/
+src-tauri/gen/
