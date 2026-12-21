@@ -1,6 +1,11 @@
 import {invoke} from '@tauri-apps/api/core';
+import type {DiscordProfile} from './DiscordAccount';
 Object.assign(window,{
  ravel:{
+  discordLogin:()=>invoke<DiscordProfile>('discord_login'),
+  discordStatus:()=>invoke<DiscordProfile|null>('discord_status'),
+  discordLogout:()=>invoke<{revoked:boolean}>('discord_logout'),
+  discordCancel:()=>invoke<void>('discord_cancel'),
   serverAvailability:(url:string)=>invoke<'responding'|'http-error'|'unreachable'>('server_availability',{url}),
   checkUpdates:()=>invoke<string|null>('check_updates'),
   openServer:(url:string)=>invoke<void>('open_view',{url,kind:'foundry'}),

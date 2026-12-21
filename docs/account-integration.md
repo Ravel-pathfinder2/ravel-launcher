@@ -25,11 +25,18 @@ Le parcours du Codex s’ouvre dans le navigateur système via sa page de connex
 
 L'action de déconnexion ouvre uniquement la page officielle du Codex dans le navigateur. L'effacement des sessions intégrées n'efface pas celles du navigateur. Les instances personnalisées restent accessibles, mais aucune route d'authentification spécifique ne leur est présumée. Aucun changement dans le Codex ni service supplémentaire.
 
-### Identité Discord native (lot suivant)
-La [documentation OAuth2 Discord](https://docs.discord.com/developers/topics/oauth2) décrit l'échange de code avec PKCE S256 (sans secret pour l'échange de code). Il reste à enregistrer une application dédiée au launcher, à vérifier une URI de retour desktop autorisée et à tester le flux réel sur les trois systèmes. Ne jamais réutiliser les secrets ou les identifiants de service du Codex. Demander uniquement le scope `identify`, contrôler state et retour exact, utiliser le coffre natif et séparer identité Discord et session Codex. Le rafraîchissement sans secret exige une application configurée comme client public ; vérifier également le mécanisme de révocation. Aucune API de session Codex destinée à ce client desktop n'est confirmée : ne pas exporter de cookies ni appeler des API réservées aux intégrations.
+### Identité Discord native
+
+Application Discord dédiée, identifiant public `1584699688789999739`, configurée comme client public ; retour enregistré : `http://127.0.0.1:53682/callback`. Le port est exclusivement local, ouvert pendant au plus 3 minutes, puis fermé (aucun service d'hébergement). Flux navigateur système, `identify` seul, state aléatoire et PKCE S256 (voir [documentation Discord OAuth2](https://docs.discord.com/developers/topics/oauth2)). Aucun secret client embarqué.
+
+Le processus Rust contrôle méthode, hôte, chemin, state et éventuel issuer ; il échange le code en HTTPS, sans suivre les redirections, vérifie l'identité via `/users/@me` et garde le jeton et le jeton de rafraîchissement dans une entrée distincte du coffre natif. Seuls le nom, l'identifiant et l'avatar PNG validé par le processus natif parviennent à React. La session enregistrée est revalidée à l’ouverture du profil et en cas de retour de focus, puis périodiquement tant que le profil est affiché. L'expiration ou un 401 déclenche un rafraîchissement ; une autorisation invalide exige de se reconnecter. L’indisponibilité réseau n’est pas assimilée à une identité vérifiée. L'annulation et le délai d’attente ferment le retour local. La déconnexion tente la révocation distante et supprime le coffre local même si la révocation n’est pas confirmée ; dans ce cas, révoquer manuellement l'application depuis Discord.
+
+L'identité ne confirme **aucune** session Codex ni accès Ravel ou Foundry. Aucune API de session Codex destinée à ce client desktop n'est confirmée : ne pas exporter de cookies, appeler d'API réservée ni réutiliser les secrets du Codex. L'authentification native exige une validation réelle sur les trois systèmes avant distribution.
 
 ### Validation du lot
 - Profil local disponible sans compte ; connexion et refus restent gérés par le site.
 - Tester l'ouverture du navigateur, consentement/annulation, réouverture de Mon profil et du calendrier, expiration et déconnexion côté site.
 - Choisir la vue intégrée et vérifier l'isolation, puis un Codex personnalisé sans action de connexion officielle.
 - Vérifier Windows, macOS et Linux sur les binaires de test avant toute distribution.
+
+- Tester identité native : consentement, refus, annulation, timeout, port occupé, callback inattendu, coffre verrouillé, expiration/rotation, révocation locale et distante et API Discord hors ligne.

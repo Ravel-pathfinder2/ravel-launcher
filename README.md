@@ -78,7 +78,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Confidentialité
 
-- Profil local ; connexion au Codex dans le navigateur via le parcours Discord officiel. L’identité Discord native n’est pas encore vérifiée par le launcher.
+- Profil local ; connexion au Codex dans le navigateur via le parcours Discord officiel. Le profil peut également vérifier l’identité Discord par OAuth2 PKCE dans le navigateur, sans secret embarqué. Aucun transfert de session Codex. Le parcours natif reste à valider sur les trois plateformes avant distribution.
 - Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
 - Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
