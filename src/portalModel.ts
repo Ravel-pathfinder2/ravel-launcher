@@ -73,3 +73,20 @@ export function selectedPlayServer(servers:Server[],selected:string,preferred:st
   const games=gameServers(servers);
   return games.find(server=>server.id===selected)||games.find(server=>server.id===preferred);
 }
+
+export type CodexMode = 'integrated' | 'browser';
+export function readCodexMode(value:string|null):CodexMode {
+  return value==='browser'?'browser':'integrated';
+}
+
+/** The account routes are on the official site's root, not under /codex/.
+ * Do not assume a custom instance has the same authentication contract. */
+export function officialCodexAccountUrl(configured:string,action:'login'|'logout'):string|null {
+  try {
+    const url=new URL(configured), official=new URL(DEFAULT_CODEX);
+    if(url.origin!==official.origin || url.username || url.password || url.search || url.hash
+      || url.pathname.replace(/\/$/,'')!==official.pathname.replace(/\/$/,'')
+      || (action!=='login' && action!=='logout')) return null;
+    return new URL('/'+action,official.origin).href;
+  } catch { return null; }
+}
