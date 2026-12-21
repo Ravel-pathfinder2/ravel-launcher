@@ -2,7 +2,7 @@
 use std::sync::{atomic::{AtomicU64, Ordering}, Mutex};
 use tauri::{
     webview::{NewWindowResponse, PermissionResponse, WebviewBuilder},
-    AppHandle, LogicalPosition, LogicalSize, Manager, State, WebviewUrl, WebviewWindow, WindowEvent,
+    AppHandle, LogicalPosition, LogicalSize, Manager, State, WebviewUrl, WindowEvent,
 };
 
 static VIEW_SEQUENCE: AtomicU64 = AtomicU64::new(1);
@@ -88,7 +88,7 @@ fn resize_current(app: &AppHandle, current: &CurrentView) {
 
 #[tauri::command]
 async fn open_view(
-    app: AppHandle, caller: tauri::webview::Webview, window: WebviewWindow, current: State<'_, CurrentView>,
+    app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>,
     url: String, kind: String,
 ) -> Result<(), String> {
     authorized(&caller)?;
@@ -102,6 +102,7 @@ async fn open_view(
     let label = format!("ravel-{}", VIEW_SEQUENCE.fetch_add(1, Ordering::Relaxed));
     let builder = WebviewBuilder::new(label.clone(), WebviewUrl::External(address))
         .profile_identifier(profile(&kind))
+        .disable_drag_drop_handler()
         .on_navigation(move |next| next.origin() == origin)
         .on_new_window(|_, _| NewWindowResponse::Deny)
         .on_permission_request(|_, _| PermissionResponse::Deny);
@@ -115,9 +116,10 @@ async fn open_view(
 }
 
 #[tauri::command]
-fn close_view(app: AppHandle, caller: tauri::webview::Webview, window: WebviewWindow, current: State<'_, CurrentView>) -> Result<(), String> {
+fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<(), String> {
     authorized(&caller)?;
     close_current(&app, &current)?;
+    let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     if window.is_fullscreen().map_err(|e| e.to_string())? {
         window.set_fullscreen(false).map_err(|e| e.to_string())?;
     }
@@ -133,13 +135,13 @@ fn active(app: &AppHandle, current: &CurrentView) -> Result<tauri::webview::Webv
 }
 
 #[tauri::command]
-fn reload_view(app: AppHandle, caller: tauri::webview::Webview, window: WebviewWindow, current: State<'_, CurrentView>) -> Result<(), String> {
+fn reload_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<(), String> {
     authorized(&caller)?;
     active(&app, &current)?.reload().map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn navigate_view(app: AppHandle, caller: tauri::webview::Webview, window: WebviewWindow, current: State<'_, CurrentView>, direction: String) -> Result<(), String> {
+fn navigate_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, direction: String) -> Result<(), String> {
     authorized(&caller)?;
     let script = match direction.as_str() {
         "back" => "history.back()",
@@ -150,15 +152,16 @@ fn navigate_view(app: AppHandle, caller: tauri::webview::Webview, window: Webvie
 }
 
 #[tauri::command]
-fn toggle_fullscreen(caller: tauri::webview::Webview, window: WebviewWindow) -> Result<(), String> {
+fn toggle_fullscreen(app: AppHandle, caller: tauri::webview::Webview) -> Result<(), String> {
     authorized(&caller)?;
+    let window = app.get_window("main").ok_or("Fenêtre principale introuvable")?;
     let enabled = window.is_fullscreen().map_err(|e| e.to_string())?;
     window.set_fullscreen(!enabled).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 async fn clear_session(
-    app: AppHandle, caller: tauri::webview::Webview, window: WebviewWindow, current: State<'_, CurrentView>, scope: String
+    app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, scope: String
 ) -> Result<(), String> {
     authorized(&caller)?;
     if scope != "codex" && scope != "foundry" { return Err("Session invalide".into()); }
