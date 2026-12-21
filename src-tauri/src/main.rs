@@ -76,7 +76,7 @@ fn restore_launcher_bounds(app: &AppHandle) -> Result<(), String> {
 
 fn resize_current(app: &AppHandle, current: &CurrentView) {
     let _ = restore_launcher_bounds(app);
-    let label = current.0.lock().ok().and_then(|state| state.as_ref().map(|(name, _)| name.clone()));
+    let label = current.0.lock().ok().and_then(|state| state.as_ref().filter(|(_, _, _, visible)| *visible).map(|(name, _, _, _)| name.clone()));
     let Some(label) = label else { return; };
     let (Some(window), Some(view)) = (app.get_window("main"), app.get_webview(&label)) else { return; };
     if let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) {
@@ -99,10 +99,10 @@ async fn open_view(
     if let Some((label, previous_kind, previous_url, false)) = previous {
         if kind == "foundry" && previous_kind == kind && previous_url == canonical {
             if let Some(view) = app.get_webview(&label) {
+                view.show().map_err(|e| e.to_string())?;
                 *current.0.lock().map_err(|_| "État indisponible")? =
                     Some((label, kind, canonical, true));
                 resize_current(&app, &current);
-                view.show().map_err(|e| e.to_string())?;
                 return Ok(());
             }
         }
