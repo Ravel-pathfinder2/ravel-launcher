@@ -1,6 +1,6 @@
 import React from 'react';
 import {type Server} from './defaults';
-import {type PortalPage, type PortalLink, PORTAL_SECTIONS, gameServers} from './portalModel';
+import {type PortalPage, type PortalLink, type CodexMode, PORTAL_SECTIONS, gameServers} from './portalModel';
 import {ServiceBadge, type useRavelStatus} from './RavelStatus';
 import {LAUNCHER_VERSION} from './diagnostics';
 
@@ -52,12 +52,12 @@ const descriptions:Partial<Record<PortalPage,string>>={
   Communauté:'Retrouvez les espaces de la communauté Ravel.',
 };
 
-export function PortalDirectory({page,onOpen,customCodex}:{page:PortalPage;onOpen:(link:PortalLink)=>void;customCodex:boolean}){
+export function PortalDirectory({page,onOpen,customCodex,codexMode}:{page:PortalPage;onOpen:(link:PortalLink)=>void;customCodex:boolean;codexMode:CodexMode}){
   return <section className="portal-directory">
     <div className="portal-page-heading"><h1>{page}</h1><p>{descriptions[page]}</p></div>
     {customCodex&&<p className="portal-inline-note">Adresse Codex personnalisée : les raccourcis ouvrent son point d’entrée configuré.</p>}
     {PORTAL_SECTIONS[page]?.map(section=><section className="portal-directory-section" key={section.title}><h2>{section.title}</h2><div className="portal-directory-list">
-      {section.links.map(link=><button key={link.title} className="portal-link-row" onClick={()=>onOpen(link)}><span className="portal-link-icon"><PortalIcon name={link.icon}/></span><span className="portal-link-text"><strong>{link.title}</strong><span>{link.description}</span></span><span className="portal-link-end"><PortalIcon name={link.external?'external':'arrow'}/><span className="sr-only">{link.external?'Navigateur externe':'Vue Codex'}</span></span></button>)}
+      {section.links.map(link=><button key={link.title} className="portal-link-row" onClick={()=>onOpen(link)}><span className="portal-link-icon"><PortalIcon name={link.icon}/></span><span className="portal-link-text"><strong>{link.title}</strong><span>{link.description}</span></span><span className="portal-link-end"><PortalIcon name={link.external||codexMode==='browser'?'external':'arrow'}/><span className="sr-only">{link.external||codexMode==='browser'?'Navigateur externe':'Vue Codex'}</span></span></button>)}
     </div></section>)}
     {page!=='Communauté'&&<p className="portal-inline-note">Le Codex conserve la gestion des comptes, des personnages et des droits d’accès.</p>}
   </section>;
