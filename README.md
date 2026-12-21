@@ -89,14 +89,14 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prévoit deux formats Windows x64 du même exécutable : le ZIP portable `Ravel-Launcher-Tauri-<version>-windows-x64.zip` et l'installateur NSIS `Ravel-Launcher-Tauri-<version>-windows-x64-setup.exe`, avec un `.sha256` chacun. La compilation est validée sur `dev` ; un test réel de l'installateur reste nécessaire avant publication. WebView2 Runtime est requis. Les binaires alpha sont non signés et la mise à jour automatique reste désactivée.
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare des téléchargements natifs : Windows x64 (EXE portable à lancer directement, installateur NSIS et ZIP facultatifs), macOS (DMG Apple Silicon et Intel) et Linux x64 (AppImage). Chaque fichier dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur les systèmes concernés avant publication. WebView2 Runtime est requis sous Windows ; macOS peut bloquer les binaires non signés/non notariés, et Linux dépend de la compatibilité système et de FUSE. Les mises à jour automatiques restent désactivées.
 
 Le dépôt de publication est public. À ce jour, aucune release GitHub n'est publiée dans ce dépôt ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
 | Branche | Version du code | État |
 | --- | --- | --- |
 | `main` | 0.2.0-alpha.2 | Alpha de référence, ZIP portable Windows |
-| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; installateur NSIS et ZIP portable à tester sur Windows |
+| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; paquets natifs Windows, macOS et Linux à valider |
 
 Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
 
@@ -105,7 +105,7 @@ Les versions sont distribuées uniquement après validation d'un commit et publi
 Dans **Paramètres → Mises à jour**, la recherche manuelle consulte les publications récentes du dépôt officiel GitHub sans authentification ni clé embarquée. Un client stable ne propose que les versions stables ; une préversion peut proposer une version stable ou une préversion plus récente. La recherche ne télécharge aucun fichier et ne lance aucune installation. Les versions sont accessibles par le lien vers les releases officielles. L'updater signé reste désactivé.
 
 
-Le workflow [Windows installer, portable ZIP and Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) prévoit la production d'un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation et compilation. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) sert à la validation multiplateforme ; macOS et Linux ne sont pas encore distribués.
+Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande. Voir le [guide des releases](docs/releases.md).
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -179,7 +179,7 @@ npm start
 | `npm run build` | Vérification TypeScript et build React pour Tauri |
 | `npm start` | Build et lancement local de Tauri |
 | `npm run tauri:build` | Compilation de l'exécutable Rust |
-| `npm run package:win` | ZIP Windows portable (sur Windows) |
+| `npm run package:win` | EXE et ZIP Windows portables (sur Windows) |
 | `npm run package:installer:win` | Setup NSIS et ZIP à partir du même exécutable (sur Windows, branche `dev`) |
 
 Les jobs hébergés sont réservés au dépôt public pour respecter l'objectif de zéro frais supplémentaires. Les pull requests passent par la validation, sans publication d'une release. Les binaires de CI ne constituent pas une distribution officielle.
@@ -204,5 +204,6 @@ Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédi�
 Projet maintenu par Saurusius pour la communauté Ravel. Le code et la documentation originale sont sous [licence MIT](LICENSE). Le blason et le logo Ravel sont redistribués avec l'autorisation de Ravel ; les marques restent réservées. Voir [NOTICE.md](NOTICE.md). Foundry VTT, Pathfinder et les services tiers appartiennent à leurs titulaires respectifs.
 
 *Votre aventure continue.*
+
 
 
