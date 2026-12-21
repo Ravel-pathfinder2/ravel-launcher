@@ -40,7 +40,7 @@ Voir [le design et la validation du portail](docs/the-ravel-portal.md). Le rendu
 
 ### Ressources et Codex
 
-Le Codex reste accessible dans sa propre vue intégrée. L'authentification est celle du site : le launcher ne récupère pas automatiquement les données du Codex.
+Le Codex reste accessible dans sa propre vue intégrée. Dans Profil, l’ouverture du parcours Discord officiel dans le navigateur permet de réutiliser la session de ce navigateur pour les raccourcis du portail, si elle est encore valide. Le mode intégré reste disponible avec sa session indépendante. Le launcher ne récupère ni cookies ni données d’identité du Codex.
 
 | Raccourci | Utilisation |
 | --- | --- |
@@ -78,7 +78,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Confidentialité
 
-- Profil local ; association Discord non disponible pour le moment.
+- Profil local ; connexion au Codex dans le navigateur via le parcours Discord officiel. L’identité Discord native n’est pas encore vérifiée par le launcher.
 - Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
 - Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
@@ -117,7 +117,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | --- | --- | --- |
 | **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
 | **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
-| **0.4.0** | Ravel Experience : finitions de l'interface, récupération après déconnexion, reconnexion volontaire et diagnostics | À faire |
+| **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
 | **0.5.0** | Connectivité : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
 
