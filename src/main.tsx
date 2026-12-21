@@ -12,7 +12,7 @@ import {ViewOperations} from './viewOperations';
 import {PORTAL_PAGES as pages, type PortalPage as Page, type PortalLink, portalCodexUrl, selectedPlayServer} from './portalModel';
 import {PortalIcon, PAGE_ICONS, LaunchDock, PortalDirectory, PortalHomeSections, PortalVersion} from './Portal';
 import {type Server, DEFAULT_CODEX, readPersonal, allServers, normalizeServerUrl} from './defaults';
-declare global { interface Window { ravel:{serverAvailability?:(url:string)=>Promise<'responding'|'http-error'|'unreachable'>;openServer:(url:string)=>Promise<void>;toggleFullscreen:()=>Promise<void>;closeServer:()=>Promise<void>;reloadServer:()=>Promise<void>;navigateView:(direction:'back'|'forward')=>Promise<void>;saveAccess:(data:{identifier:string;key:string})=>Promise<void>;accessStatus:()=>Promise<{available:boolean;saved:boolean}>;clearAccess:()=>Promise<void>;clearSession:(scope:'codex'|'foundry')=>Promise<void>;openCodex:(url:string)=>Promise<void>;openResource:(url:string)=>Promise<void>} } }
+declare global { interface Window { ravel:{serverAvailability?:(url:string)=>Promise<'responding'|'http-error'|'unreachable'>;openServer:(url:string)=>Promise<void>;toggleFullscreen:()=>Promise<void>;setImmersive:(enabled:boolean)=>Promise<void>;closeServer:()=>Promise<void>;reloadServer:()=>Promise<void>;navigateView:(direction:'back'|'forward')=>Promise<void>;saveAccess:(data:{identifier:string;key:string})=>Promise<void>;accessStatus:()=>Promise<{available:boolean;saved:boolean}>;clearAccess:()=>Promise<void>;clearSession:(scope:'codex'|'foundry')=>Promise<void>;openCodex:(url:string)=>Promise<void>;openResource:(url:string)=>Promise<void>} } }
 function Servers({onPlay,status,servers,onSave,preferred,onPreferred}:{onPlay:(s:Server)=>Promise<void>;status:ReturnType<typeof useRavelStatus>;servers:Server[];onSave:(servers:Server[])=>void;preferred:string;onPreferred:(id:string)=>void}){
  const [name,setName]=useState(''),[url,setUrl]=useState(''),[editing,setEditing]=useState<string|null>(null),[error,setError]=useState(''),[formOpen,setFormOpen]=useState(false);
  function save(next:Server[]){onSave(next)}
@@ -63,6 +63,8 @@ function App(){
  const showIntro=introPending&&motion.enabled&&!game;
  const status=useRavelStatus(window.ravel.serverAvailability,!game);
 
+ const [immersive,setImmersive]=useState(false),[immersiveBusy,setImmersiveBusy]=useState(false);
+ async function changeImmersive(enabled:boolean){setImmersiveBusy(true);try{await window.ravel.setImmersive(enabled);setImmersive(enabled)}catch{setGameResourceError('Mode immersif indisponible.')}finally{setImmersiveBusy(false)}}
  const [gameError,setGameError]=useState('');
  const [gameResourceError,setGameResourceError]=useState('');
  const [busy,setBusy]=useState(false),[closing,setClosing]=useState(false);
@@ -72,7 +74,7 @@ function App(){
   const pending=operations.current.open(()=>s.codex?window.ravel.openCodex(s.url):window.ravel.openServer(s.url));
   if(!pending)return;
   const current=++request.current;
-  setGame(s);setGameError('');setGameResourceError('');setBusy(true);
+  setImmersive(false);setGame(s);setGameError('');setGameResourceError('');setBusy(true);
   try{await pending}
   catch{if(current===request.current)setGameError('Impossible d’ouvrir la vue intégrée. Vérifiez votre connexion, puis réessayez.')}
   finally{if(current===request.current)setBusy(false)}
@@ -83,7 +85,7 @@ function App(){
   request.current++;setClosing(true);setBusy(true);setGameResourceError('');
   try{
    await pending;
-   setGame(null);setGameError('');
+   setImmersive(false);setGame(null);setGameError('');
    if(target)setPage(target);
    return true;
   }catch{setGameResourceError('Impossible de fermer la session. Réessayez.');return false}
@@ -153,15 +155,16 @@ function App(){
  async function launch(){if(!favorite){showPage('Jouer');return}setError('');await playServer(favorite)}
  async function launchFromCodex(){if(await leaveGame(favorite?undefined:'Jouer')){if(favorite)await playServer(favorite)}}
  if(game)return <div className="game-shell">
-  <div className="game-toolbar">
+  {immersive?<div className="game-toolbar immersive-toolbar"><button disabled={immersiveBusy} onClick={()=>void changeImmersive(false)}>Afficher les commandes ▾</button><span className="game-title">{gameResourceError||game.name}</span><button disabled={immersiveBusy} onClick={()=>void leaveGame()}>Retour au launcher</button></div>:<div className="game-toolbar">
    <button disabled={closing} onClick={()=>void leaveGame()}>{closing?'Fermeture…':busy?'← Annuler le chargement':'← Retour au launcher'}</button>
    <span className={'game-title'+(gameResourceError?' game-resource-error':'')} title={gameResourceError||game.name}>{gameResourceError?<span role="alert">{gameResourceError}</span>:game.name}</span>
    {!game.codex&&<GameResourceShortcuts official={officialLinks} prefs={cleanPrefs} onOpen={openGameResource}/>}
    {game.codex&&<><button disabled={busy||!!gameError} title="Précédent" onClick={()=>void window.ravel.navigateView('back').catch(()=>setGameResourceError('Navigation indisponible.'))}>←</button><button disabled={busy||!!gameError} title="Suivant" onClick={()=>void window.ravel.navigateView('forward').catch(()=>setGameResourceError('Navigation indisponible.'))}>→</button></>}
+   {!game.codex&&<button disabled={busy||!!gameError||immersiveBusy} title="Réduire la barre de jeu" onClick={()=>void changeImmersive(true)}>Immersif</button>}
    <button disabled={busy||!!gameError} title="Plein écran (F11 lorsque la barre du launcher a le focus)" onClick={()=>void window.ravel.toggleFullscreen().catch(()=>setGameResourceError('Plein écran indisponible.'))}>⛶ Plein écran</button>
    <button disabled={busy} onClick={()=>void (gameError?startGame(game):window.ravel.reloadServer().then(()=>setGameResourceError('')).catch(()=>setGameResourceError('Rechargement impossible. Revenez au launcher puis réessayez.')))}>{gameError?'↻ Réessayer':'↻ Recharger'}</button>
    {game.codex&&<button className="primary-action game-play" disabled={busy||closing} onClick={()=>void launchFromCodex()}><PortalIcon name="play"/> Jouer</button>}
-  </div>
+  </div>}
   {busy?<GameOpening name={game.name} animated={motion.enabled} closing={closing}/>:gameError?<GameOpeningError name={game.name} message={gameError} onRetry={()=>void startGame(game)} onStatus={()=>void leaveGame('Statut')}/>:null}
  </div>;
  return <>{showIntro&&<StartupReveal onDone={finishIntro}/>}<div inert={showIntro} className={'shell portal-shell'+(compact?' compact':'')+(ambience==='minimal'?' minimal':'')}>
