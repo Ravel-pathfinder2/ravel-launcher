@@ -106,11 +106,11 @@ test('release metadata matches the package, npm lock, Rust and Tauri versions',(
 });
 
 
-test('ARM64 pull requests cross-compile without weakening the native distribution gate',()=>{
+test('optional Unix validation cross-compiles ARM64 without weakening the native distribution gate',()=>{
  const y=read('.github/workflows/tauri-prototype.yml');
  const release=read('.github/workflows/windows-portable.yml');
- assert.ok(y.includes("github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26'"));
- assert.ok(y.includes("github.event_name == 'pull_request' && inputs.upload_distribution != true && 'cross' || 'native'"));
+ assert.ok(y.includes("inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26'"));
+ assert.ok(y.includes("inputs.upload_distribution != true && 'cross' || 'native'"));
  assert.match(y,/Cross-compile ARM64 executable and tests \(no execution\)\s+if: matrix.mode == 'cross'/);
  assert.match(y,/cargo test --release --no-run --manifest-path src-tauri\/Cargo.toml --target aarch64-apple-darwin/);
  assert.match(y,/cargo build --release --manifest-path src-tauri\/Cargo.toml --target aarch64-apple-darwin/);
@@ -122,6 +122,21 @@ test('ARM64 pull requests cross-compile without weakening the native distributio
  assert.match(release,/upload_distribution: true/);
  assert.match(release,/needs: \[validate, package\]/);
  assert.ok(release.includes('"$prefix-macos-arm64.dmg"'));
+});
+
+test('Windows is always validated in development; Unix runners require explicit opt-in',()=>{
+ const y=read('.github/workflows/tauri-prototype.yml');
+ const windows=y.split(/\r?\n  windows:\r?\n/)[1].split(/\r?\n  unix:\r?\n/)[0];
+ const unix=y.split(/\r?\n  unix:\r?\n/)[1];
+ assert.match(windows,/if: \$\{\{ toJSON\(github\.event\.repository\.private\) == 'false' \}\}/);
+ assert.match(windows,/runs-on: windows-latest/);
+ assert.match(windows,/run: npm test/);
+ assert.match(windows,/run: npm run tauri:ui/);
+ assert.match(windows,/run: cargo test --release --manifest-path src-tauri\/Cargo.toml --target x86_64-pc-windows-msvc/);
+ assert.match(windows,/run: \.\/scripts\/build-installer-win\.ps1/);
+ assert.match(y,/validate_unix:\s+description: [^\n]+\s+type: boolean\s+default: false/);
+ assert.match(unix,/if: \$\{\{ toJSON\(github\.event\.repository\.private\) == 'false' && \(inputs\.upload_distribution == true \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.validate_unix == true\)\) \}\}[\s\S]*?strategy:/);
+ assert.doesNotMatch(y,/continue-on-error/);
 });
 
 test('signed updater artifacts are generated only by the validated tag packaging path',()=>{
