@@ -52,7 +52,7 @@ test('the game view disables launcher polling and motion elements are launcher-o
  assert.match(motion,/prefers-reduced-motion: reduce/);
  assert.match(motion,/localStorage\.setItem\(MOTION_KEY/);
  assert.match(motion,/setTimeout\(onDone, INTRO_DURATION_MS \+ 100\)/);
- assert.match(app,/motion\.enabled&&ambience==='crimson'&&<Embers\/>/);
+ assert.match(app,/motion\.enabled&&<Embers\/>/);
  assert.match(app,/key=\{page\} className=\{motion\.enabled\?'page-enter'/);
 });
 

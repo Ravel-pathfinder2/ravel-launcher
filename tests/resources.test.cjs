@@ -73,7 +73,7 @@ test('in-game resource shortcut invokes external opener separately from game nav
  const app=fs.readFileSync('src/main.tsx','utf8');
  const component=fs.readFileSync('src/ResourceHub.tsx','utf8');
  assert.match(app,/!game\.codex&&<GameResourceShortcuts[^>]+onOpen=\{openGameResource\}/);
- const handler=app.split('async function openGameResource')[1].split('const [wallpaper')[0];
+ const handler=app.split('async function openGameResource')[1].split('\n function saveCodex')[0];
  assert.match(handler,/await openResource\(url\)/);
  assert.doesNotMatch(handler,/closeServer|startGame|reloadServer|setGameError/);
  assert.match(component,/onClick=\{\(\) => void onOpen\(resource\.url\)\}/);
