@@ -14,6 +14,8 @@ import {toolbarResizeTarget, TOOLBAR_REVEAL_MS, TOOLBAR_HIDE_MS} from './gameToo
 import {PORTAL_PAGES as pages, type PortalPage as Page, type PortalLink, type CodexMode, readCodexMode, officialCodexAccountUrl, portalCodexUrl, selectedPlayServer} from './portalModel';
 import {PortalIcon, PAGE_ICONS, LaunchDock, PortalDirectory, PortalHomeSections, PortalVersion} from './Portal';
 import {DiscordAccountPanel, useDiscordAccount, type DiscordProfile} from './DiscordAccount';
+import {ConnectedWelcome} from './ConnectedWelcome';
+import {WELCOME_KEY, readWelcomeChoice, welcomeStage, type WelcomeChoice} from './welcomeModel';
 import {type Server, DEFAULT_CODEX, readPersonal, allServers, normalizeServerUrl} from './defaults';
 declare global { interface Window { ravel:{discordLogin:()=>Promise<DiscordProfile>;discordStatus:()=>Promise<DiscordProfile|null>;discordLogout:()=>Promise<{revoked:boolean}>;discordCancel:()=>Promise<void>;checkUpdates:()=>Promise<string|null>;serverAvailability?:(url:string)=>Promise<'responding'|'http-error'|'unreachable'>;openServer:(url:string)=>Promise<void>;toggleFullscreen:()=>Promise<void>;setImmersive:(enabled:boolean)=>Promise<void>;closeServer:()=>Promise<void>;reloadServer:()=>Promise<void>;navigateView:(direction:'back'|'forward')=>Promise<void>;saveAccess:(data:{identifier:string;key:string})=>Promise<void>;accessStatus:()=>Promise<{available:boolean;saved:boolean}>;clearAccess:()=>Promise<void>;clearSession:(scope:'codex'|'foundry')=>Promise<void>;openCodex:(url:string)=>Promise<void>;openResource:(url:string)=>Promise<void>} } }
 function Servers({onPlay,status,servers,onSave,preferred,onPreferred}:{onPlay:(s:Server)=>Promise<void>;status:ReturnType<typeof useRavelStatus>;servers:Server[];onSave:(servers:Server[])=>void;preferred:string;onPreferred:(id:string)=>void}){
@@ -146,7 +148,10 @@ function App(){
  const [sessionBusy,setSessionBusy]=useState(false),[sessionNotice,setSessionNotice]=useState('');
  async function clearSession(scope:'codex'|'foundry'){if(!window.confirm('Effacer les données web locales de '+(scope==='codex'?'Codex':'tous les serveurs Foundry')+' ? Vous devrez vous reconnecter.'))return;setSessionBusy(true);setSessionNotice('');try{await window.ravel.clearSession(scope);setSessionNotice('Demande d’effacement des données locales terminée.')}catch{setSessionNotice('Impossible d’effacer complètement la session.')}finally{setSessionBusy(false)}}
  const [page,setPage]=useState<Page>('Accueil');
- const discordAccount=useDiscordAccount(page==='Profil'&&!game);
+ const [welcomeChoice,setWelcomeChoice]=useState<WelcomeChoice|null>(()=>{try{return readWelcomeChoice(localStorage.getItem(WELCOME_KEY))}catch{return null}});
+ const discordAccount=useDiscordAccount(!game);
+ const welcome=welcomeStage(welcomeChoice,!!discordAccount.state.profile);
+ const [welcomeCodexOpened,setWelcomeCodexOpened]=useState(false);
  const mainRef=React.useRef<HTMLElement>(null);
  React.useEffect(()=>{if(mainRef.current)mainRef.current.scrollTop=0},[page]);
  const [error,setError]=useState('');
@@ -162,7 +167,7 @@ function App(){
  }
  async function openCodexAccount(action:'login'|'logout'){
   const url=officialCodexAccountUrl(codex,action);
-  if(!url||accountBusy)return;
+  if(!url||accountBusy)return false;
   setAccountBusy(true);setAccountNotice('');
   try{
    await openResource(url);
@@ -170,8 +175,29 @@ function App(){
     const saved=saveCodexMode('browser');
     setAccountNotice('Page de connexion ouverte. Terminez la connexion Discord dans le navigateur ; le launcher ne peut pas vérifier son résultat.'+(saved?'':' Préférence non enregistrée sur cet appareil.'));
    }else setAccountNotice('Page de déconnexion ouverte. Vérifiez le résultat dans le navigateur.');
+   return true;
+  }catch{setAccountNotice('Impossible d’ouvrir le navigateur. Réessayez.');return false}
+  finally{setAccountBusy(false)}
+ }
+ async function openWelcomeCodex(){
+  if(officialAccount){if(await openCodexAccount('login'))setWelcomeCodexOpened(true);return}
+  if(accountBusy)return;
+  const url=portalCodexUrl(codex);
+  if(!url){setAccountNotice('Configurez une adresse HTTPS valide pour le Codex dans Paramètres.');return}
+  setAccountBusy(true);setAccountNotice('');
+  try{
+   await openResource(url);
+   const saved=saveCodexMode('browser');
+   setWelcomeCodexOpened(true);
+   setAccountNotice('Codex ouvert dans le navigateur. Utilisez son parcours de connexion.'+(saved?'':' Préférence non enregistrée sur cet appareil.'));
   }catch{setAccountNotice('Impossible d’ouvrir le navigateur. Réessayez.')}
   finally{setAccountBusy(false)}
+ }
+ function finishWelcome(choice:WelcomeChoice){
+  if(accountBusy||(choice==='connected'&&(!discordAccount.state.profile||discordAccount.state.busy))||(choice==='guest'&&(discordAccount.state.busy==='login'||discordAccount.state.busy==='logout')))return;
+  setWelcomeChoice(choice);
+  try{localStorage.setItem(WELCOME_KEY,choice)}catch{setError('Préférence de premier lancement non enregistrée sur cet appareil.')}
+  setPage('Accueil');
  }
  const officialLinks=React.useMemo(()=>officialResources(normalizeResourceUrl(codex)||DEFAULT_CODEX),[codex]);
  const [resourcePrefs,setResourcePrefs]=useState(()=>readResourcePrefs(officialLinks));
@@ -224,6 +250,7 @@ function App(){
  async function playServer(server:Server){if(!server.hub)chooseServer(server.id);await startGame(server)}
  async function launch(){if(!favorite){showPage('Jouer');return}setError('');await playServer(favorite)}
  async function launchFromCodex(){if(await leaveGame(favorite?undefined:'Jouer')){if(favorite)await playServer(favorite)}}
+ if(welcome!=='portal')return <>{showIntro&&<StartupReveal onDone={finishIntro}/>}<div inert={showIntro}><ConnectedWelcome stage={welcome} account={discordAccount} officialCodex={officialAccount} codexBusy={accountBusy} codexOpened={welcomeCodexOpened} codexNotice={accountNotice} onCodex={()=>void openWelcomeCodex()} onFinish={finishWelcome}/></div></>;
  if(game)return <div className="game-shell">
   <div ref={toolbarRef} className={'game-toolbar'+(immersive?' immersive-toolbar':'')} onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={toolbarFocus} onBlurCapture={toolbarBlur} onKeyDownCapture={()=>{if(toolbarRef.current?.contains(document.activeElement))setKeyboardFocus(true)}}>
    <button disabled={closing} onClick={()=>void leaveGame()}>{closing?'Fermeture…':busy?'← Annuler le chargement':'← Retour au launcher'}</button>
@@ -242,7 +269,7 @@ function App(){
  <aside className="portal-sidebar">
   <button className="portal-brand" onClick={()=>showPage('Accueil')} aria-label="Ravel Launcher — accueil"><img src="./ravel-shield.ico" alt=""/><span><strong>RAVEL</strong><small>LAUNCHER</small></span></button>
   <nav aria-label="Navigation principale">{pages.map(p=><button key={p} aria-label={p==='Statut'?'Ravel Status':p} aria-current={page===p?'page':undefined} onClick={()=>showPage(p)}><PortalIcon name={PAGE_ICONS[p]}/><span>{p==='Statut'?'Ravel Status':p}</span></button>)}</nav>
-  <div className="portal-sidebar-bottom"><PortalVersion/><button onClick={()=>showPage('Profil')} className="portal-local"><PortalIcon name="user"/> Profil local</button></div>
+  <div className="portal-sidebar-bottom"><PortalVersion/><button onClick={()=>showPage('Profil')} className="portal-local" title={discordAccount.state.profile?.name||'Profil local'}>{discordAccount.state.profile?.avatar?<img className="portal-account-avatar" src={discordAccount.state.profile.avatar} alt=""/>:<PortalIcon name="user"/>}<span>{discordAccount.state.profile?.name||'Profil local'}</span></button></div>
  </aside>
  <main ref={mainRef} className="portal-main">
   <header className="portal-topbar"><span className="portal-breadcrumb"><span>Ravel</span><span aria-hidden="true">/</span><strong>{page==='Statut'?'Ravel Status':page}</strong></span><button className="portal-top-settings" aria-label="Paramètres du launcher" onClick={()=>showPage('Paramètres')}><PortalIcon name="settings"/></button></header>
