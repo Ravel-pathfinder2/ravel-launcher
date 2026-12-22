@@ -41,7 +41,7 @@ Le socle multiplateforme Tauri 2 / Rust / React / TypeScript est conservé. Pas 
 
 - Accueil illustré aux couleurs du Codex et navigation dédiée aux personnages, aventures, Codex et communauté.
 - Barre de lancement permanente, avec sélection de serveur persistante et statut HTTP indicatif ; action Jouer accessible également depuis le Codex intégré.
-- Raccourcis directs vers les pages existantes du Codex, notamment les personnages, quêtes, calendrier, paramètres du compte et mondes publics. Le Codex conserve l’authentification, les données et les droits. Les actualités restent accessibles sur le site officiel.
+- Raccourcis directs vers les pages existantes du Codex, notamment les personnages, quêtes, calendrier, paramètres du compte et mondes publics. Le Codex conserve l’authentification, les données et les droits. Les actualités restent accessibles sur le site officiel. La rubrique Économie regroupe Marché et artisans, sans raccourcis obsolètes vers Ressources ou Fabrications ; dans Communauté, « Questions fréquentes » ouvre [#aide-et-support sur Discord](https://discord.com/channels/565198931693404160/1221864787416449144).
 - Aucun service payant supplémentaire, aucune modification du CODEXV1 et aucun changement des politiques de sécurité natives.
 
 Voir [le design et la validation du portail](docs/the-ravel-portal.md). Le rendu natif et les liens de l’instance déployée doivent être vérifiés avant distribution.

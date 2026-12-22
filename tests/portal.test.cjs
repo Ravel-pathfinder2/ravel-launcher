@@ -76,3 +76,18 @@ test('worlds open the public catalogue; personal shortcuts use fixed official pa
  assert.match(app,/onConnect:officialAccount\?\(\)=>void openCodexAccount\('login'\):undefined/);
  assert.match(app,/onClick=\{\(\)=>void openGameResource\(game.url\)\}/);
 });
+
+
+test('economy links are consolidated and community help opens the official Discord support channel',()=>{
+ const economy=PORTAL_SECTIONS.Codex.find(section=>section.title==='Économie et progression');
+ assert.deepEqual(economy.links.map(link=>link.title),['Marché et artisans','Nexus']);
+ assert.equal(portalCodexUrl(defaults.DEFAULT_CODEX,economy.links[0].route),defaults.DEFAULT_CODEX+'march%C3%A9/');
+ for(const obsolete of ['marchandises/ressources','marchandises/fabrications','marchandises/artisans','faq/']){
+  assert.equal(portalCodexUrl(defaults.DEFAULT_CODEX,obsolete),defaults.DEFAULT_CODEX);
+ }
+ const help=PORTAL_SECTIONS.Communauté.flatMap(section=>section.links).find(link=>link.title==='Questions fréquentes');
+ assert.equal(help.external,'https://discord.com/channels/565198931693404160/1221864787416449144');
+ assert.equal(help.route,undefined);
+ assert.match(help.description,/#aide-et-support/);
+ assert.ok(PORTAL_PAGES.includes('Ressources'));
+});
