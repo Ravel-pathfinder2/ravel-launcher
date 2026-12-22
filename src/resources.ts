@@ -22,9 +22,14 @@ export function officialResources(codexUrl: string): Resource[] {
   ];
 }
 
-// Only Ravel-owned artwork is bundled; all other links use local monograms.
+// Bundled resource icons supplied by the maintainer; personal links retain monograms.
 const RESOURCE_ICONS: Readonly<Record<string, string>> = Object.freeze({
-  codex: './ravel-shield.ico',
+  'codex': './codex.png',
+  'ravel-fandom': './ravel-fandom.png',
+  'pathfinderwiki': './pathfinderwiki.png',
+  'aon': './aon.png',
+  'pathbuilder': './pathbuilder.png',
+  'demiplane': './demiplane-icon.png',
 });
 
 export function resourceIconPath(resource: Resource): string | undefined {

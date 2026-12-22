@@ -153,9 +153,9 @@ button.startup-reveal:focus-visible{outline:none}.startup-skip{position:absolute
 .game-toolbar .game-immersive-toggle[aria-pressed="true"]{border-color:var(--codex-accent);color:var(--codex-accent)}
 .game-toolbar .game-status-button{display:grid;place-items:center;min-width:34px;height:36px;color:#bdc9b8}
 .game-toolbar .game-status-button svg{width:18px;height:18px}
-/* Distinct local markers, not third-party logos or externally loaded favicons. */
-.game-resource-button[data-resource="ravel-fandom"] .resource-mark{background:#46252a;color:#ffb5ad}
-.game-resource-button[data-resource="pathfinderwiki"] .resource-mark{background:#253a40;color:#bbdee5}
-.game-resource-button[data-resource="aon"] .resource-mark{background:#392d44;color:#e5c4ff}
-.game-resource-button[data-resource="pathbuilder"] .resource-mark{background:#273a29;color:#c4e8bd}
-.game-resource-button[data-resource="demiplane"] .resource-mark{background:#4a3424;color:#ffdaae}
+/* Distinct fallback monograms when a bundled resource image is unavailable. */
+.game-resource-button[data-resource="ravel-fandom"] .resource-mark:not(:has(img:not([hidden]))){background:#46252a;color:#ffb5ad}
+.game-resource-button[data-resource="pathfinderwiki"] .resource-mark:not(:has(img:not([hidden]))){background:#253a40;color:#bbdee5}
+.game-resource-button[data-resource="aon"] .resource-mark:not(:has(img:not([hidden]))){background:#392d44;color:#e5c4ff}
+.game-resource-button[data-resource="pathbuilder"] .resource-mark:not(:has(img:not([hidden]))){background:#273a29;color:#c4e8bd}
+.game-resource-button[data-resource="demiplane"] .resource-mark:not(:has(img:not([hidden]))){background:#4a3424;color:#ffdaae}

@@ -51,11 +51,11 @@ Le Codex reste accessible dans sa propre vue intégrée. Dans Profil, l’ouvert
 | Pathbuilder 2e | Création de personnages |
 | Demiplane / Pathfinder Nexus | Ressources et outils Pathfinder |
 
-Ces six raccourcis sont disponibles dans **Ressources** et, via leurs icônes ou monogrammes distinctifs, dans la barre supérieure pendant une partie. Ils s'ouvrent dans le navigateur par défaut, sans recharger ni fermer la table (le navigateur choisit fenêtre ou onglet). Les favoris sont épinglables et réorganisables sur l'accueil. Les liens personnels sont modifiables localement ; seules les URL HTTPS sans identifiants sont acceptées pour les ressources.
+Ces six raccourcis sont disponibles dans **Ressources** et, via leurs icônes locales (ou monogrammes de secours), dans la barre supérieure pendant une partie. Ils s'ouvrent dans le navigateur par défaut, sans recharger ni fermer la table (le navigateur choisit fenêtre ou onglet). Les favoris sont épinglables et réorganisables sur l'accueil. Les liens personnels sont modifiables localement ; seules les URL HTTPS sans identifiants sont acceptées pour les ressources.
 
 En partie, **Immersif** active la réduction automatique de la barre (32 px hors survol, 64 px au survol). **Épingler la barre** la maintient visible ; le retour au launcher et le plein écran restent accessibles même en mode réduit. Ravel Status peut être ouvert depuis la barre sans fermer la session Foundry. La reprise du même serveur réaffiche cette session ; changer de service ou effacer ses données peut la fermer.
 
-Le catalogue intégré, son blason Ravel et ses monogrammes locaux sont documentés dans [docs/resource-icons.md](docs/resource-icons.md).
+Le catalogue intégré, ses six icônes locales et leurs monogrammes de secours sont documentés dans [docs/resource-icons.md](docs/resource-icons.md).
 
 ### Ravel Status et dépannage
 

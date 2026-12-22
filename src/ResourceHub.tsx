@@ -10,7 +10,7 @@ type Props = {
 
 function ResourceMark({ resource }: { resource: Resource }) {
   const icon = resourceIconPath(resource);
-  return <span className={'resource-mark '+resource.group+(resource.id === 'ravel-fandom' ? ' light-icon' : '')} aria-hidden="true">
+  return <span className={'resource-mark '+resource.group+(resource.id === 'codex' ? ' light-icon' : '')} aria-hidden="true">
     {icon && <img src={icon} alt="" draggable={false} onError={e => { e.currentTarget.hidden = true; }}/>}
     <span>{resource.mark}</span>
   </span>;
