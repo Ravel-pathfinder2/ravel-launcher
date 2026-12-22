@@ -1,14 +1,16 @@
 # Icônes de ressources
 
-Le raccourci Codex affiche le blason Ravel local, dont la redistribution avec le launcher est autorisée par Ravel. Les autres raccourcis intégrés affichent leur monogramme d'origine dans le centre de ressources, les favoris et la barre en jeu.
+Les six raccourcis officiels utilisent les fichiers PNG fournis par le mainteneur dans `public/` (128 × 128 px, moins de 25 Ko par fichier). Ils sont regroupés dans le catalogue local et affichés dans le centre de ressources, les favoris et la barre supérieure en jeu. Le logo noir du Codex reçoit un fond clair pour rester visible dans l'interface sombre ; Demiplane possède son propre fond d'origine.
 
-| Raccourci | Visuel |
+| Raccourci | Fichier |
 | --- | --- |
-| Ravel Codex | Blason Ravel |
-| Ravel Fandom | RF |
-| PathfinderWiki | PW |
-| Archives of Nethys | AoN |
-| Pathbuilder 2e | PB |
-| Demiplane | D |
+| Ravel Codex | `public/codex.png` |
+| Ravel Fandom | `public/ravel-fandom.png` |
+| PathfinderWiki | `public/pathfinderwiki.png` |
+| Archives of Nethys | `public/aon.png` |
+| Pathbuilder 2e | `public/pathbuilder.png` |
+| Demiplane | `public/demiplane-icon.png` |
 
-Les liens personnels emploient également des monogrammes textuels. Aucun favicon tiers n'est inclus dans le projet ou automatiquement téléchargé ; aucune requête réseau n'est effectuée pour afficher ces visuels. Les noms des services identifient les destinations, sans affiliation implicite.
+Les liens personnels et les icônes non chargeables conservent leurs monogrammes textuels. Aucun favicon n'est téléchargé automatiquement : tous les fichiers sont embarqués localement. Les liens ne constituent pas une affiliation aux services tiers.
+
+Pour remplacer un visuel, conserver le nom ci-dessus, un format PNG 128 × 128 px de préférence transparent et un poids inférieur à 100 Ko. Les marques et les images de tiers restent soumises aux droits de leurs titulaires ; voir [NOTICE](../NOTICE.md).

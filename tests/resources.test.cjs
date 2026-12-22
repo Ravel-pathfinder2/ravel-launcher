@@ -56,17 +56,17 @@ test('game toolbar contains all six official resources in configured order, not 
  const links=gameResources(prefs,official);
  assert.equal(links.length,6);
  assert.deepEqual(links.slice(0,2).map(r=>r.id),['aon','codex']);
+ const icons={"codex":"codex.png","ravel-fandom":"ravel-fandom.png","pathfinderwiki":"pathfinderwiki.png","aon":"aon.png","pathbuilder":"pathbuilder.png","demiplane":"demiplane-icon.png"};
  for(const link of links){
   const icon=resourceIconPath(link);
-  if(link.id === 'codex'){
-   assert.equal(icon,'./ravel-shield.ico');
-   assert.ok(fs.existsSync('public/'+icon.slice(2)),icon);
-  } else {
-   assert.equal(icon,undefined);
-   assert.ok(link.mark.trim());
-  }
+  assert.equal(icon,'./'+icons[link.id]);
+  const data=fs.readFileSync('public/'+icon.slice(2));
+  assert.deepEqual([...data.subarray(0,8)],[137,80,78,71,13,10,26,10],icon+' must be PNG');
+  assert.equal(data.readUInt32BE(16),128,icon+' width');
+  assert.equal(data.readUInt32BE(20),128,icon+' height');
+  assert.ok(data.length<100*1024,icon+' must be lightweight');
+  assert.ok(link.mark.trim(),icon+' must have a fallback');
  }
- assert.equal(fs.existsSync('public/resources'),false,'Third-party favicon files must not be bundled');
  assert.equal(resourceIconPath({id:'aon',group:'personal'}),undefined);
 });
 test('in-game resource shortcut invokes external opener separately from game navigation',()=>{
@@ -77,4 +77,15 @@ test('in-game resource shortcut invokes external opener separately from game nav
  assert.match(handler,/await openResource\(url\)/);
  assert.doesNotMatch(handler,/closeServer|startGame|reloadServer|setGameError/);
  assert.match(component,/onClick=\{\(\) => void onOpen\(resource\.url\)\}/);
+});
+
+test('all resource surfaces use the same local icon with a monogram fallback',()=>{
+ const component=fs.readFileSync('src/ResourceHub.tsx','utf8');
+ const style=fs.readFileSync('src/style.css','utf8');
+ assert.match(component,/const icon = resourceIconPath\(resource\)/);
+ assert.match(component,/onError=\{e => \{ e.currentTarget.hidden = true; \}\}/);
+ assert.match(component,/<span>\{resource.mark\}<\/span>/);
+ assert.equal((component.match(/<ResourceMark resource=/g)||[]).length,3);
+ assert.match(component,/resource.id === 'codex' \? ' light-icon'/);
+ assert.match(style,/\.resource-mark\.light-icon:has\(img:not\(\[hidden\]\)\)\{background:#e8dfcb\}/);
 });
