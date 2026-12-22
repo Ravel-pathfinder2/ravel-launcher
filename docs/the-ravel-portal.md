@@ -12,7 +12,7 @@ The launcher is the entry point to Ravel. The Codex remains the authoritative so
 
 ## Functionality
 
-- Characters, Adventures, Codex and Community offer links to the existing platform, including quests/calendar, personal Codex profile, factions, market, crafting offers and Nexus.
+- Characters, Adventures, Codex and Community offer links to the existing platform, including quests/calendar, personal Codex profile, factions, a consolidated Market and Artisans shortcut, and Nexus. The obsolete Resources and Crafting shortcuts in the Codex economy section are removed; the launcher's general Resources page is unchanged. Community's FAQ shortcut opens [#aide-et-support on Discord](https://discord.com/channels/565198931693404160/1221864787416449144) in the system browser.
 - Official Codex routes are a fixed local allowlist. For a personalized Codex URL, links open that installation's configured entry point.
 - The Codex is opened through its existing native view; external resources use the system browser. The native security policy, origin validation, isolation and storage are unchanged. No character data, Discord token or credentials are fetched by the launcher.
 - Selecting a server in the dock saves the selection locally; the previous favorite still works as fallback. The character-only hub remains separate and can never be selected as a game server.

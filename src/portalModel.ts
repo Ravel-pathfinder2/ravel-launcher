@@ -36,10 +36,7 @@ export const PORTAL_SECTIONS: Partial<Record<PortalPage, PortalSection[]>> = {
       {title:'Cimetière',description:'Retrouvez les personnages disparus.',icon:'shield',route:'cimetiere'},
     ]},
     {title:'Économie et progression',links:[
-      {title:'Marché',description:'Consultez le marché des objets.',icon:'store',route:'marché/'},
-      {title:'Ressources',description:'Découvrez les marchandises et matériaux.',icon:'box',route:'marchandises/ressources'},
-      {title:'Fabrications',description:'Explorez les offres de fabrication.',icon:'hammer',route:'marchandises/fabrications'},
-      {title:'Artisans',description:'Retrouvez les artisans du Codex.',icon:'hammer',route:'marchandises/artisans'},
+      {title:'Marché et artisans',description:'Consultez le marché des objets et retrouvez les artisans du Codex.',icon:'store',route:'marché/'},
       {title:'Nexus',description:'Accédez aux convergences du Codex.',icon:'sparkles',route:'nexus'},
     ]},
   ],
@@ -47,7 +44,7 @@ export const PORTAL_SECTIONS: Partial<Record<PortalPage, PortalSection[]>> = {
     {title:'Ravel en ligne',links:[
       {title:'Site officiel',description:'Retrouvez la communauté et ses actualités.',icon:'globe',external:'https://www.ravel.pathfinder2.fr/'},
       {title:'Ravel Fandom',description:'Explorez l’univers et les histoires de la communauté.',icon:'book',external:'https://ravel.fandom.com/fr/wiki/Wiki_Ravel'},
-      {title:'Questions fréquentes',description:'Obtenez de l’aide dans le Codex.',icon:'help',route:'faq/'},
+      {title:'Questions fréquentes',description:'Posez vos questions dans #aide-et-support sur Discord.',icon:'help',external:'https://discord.com/channels/565198931693404160/1221864787416449144'},
     ]},
   ],
 };
