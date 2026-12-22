@@ -15,6 +15,14 @@ on:
       upload_distribution:
         type: boolean
         default: false
+      sign_updates:
+        type: boolean
+        default: false
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: false
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
   push:
     branches: [dev]
     paths:
@@ -69,6 +77,10 @@ jobs:
         run: cargo test --release --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
       - name: Build NSIS installer, standalone EXE and verified portable ZIP
         shell: pwsh
+        env:
+          RAVEL_SIGN_UPDATES: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: ./scripts/build-installer-win.ps1
       - name: Archive portable Windows launcher
         shell: pwsh
@@ -84,7 +96,13 @@ jobs:
         run: |
           $files = @(Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64.exe, release/Ravel-Launcher-Tauri-*-windows-x64.exe.sha256, release/Ravel-Launcher-Tauri-*-windows-x64.zip, release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe, release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256)
           $size = ($files | Measure-Object Length -Sum).Sum
-          if ($files.Count -ne 6 -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
+          $expected = 6
+          if ('${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') }}' -eq 'true') {
+            $files += @(Get-ChildItem release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sig)
+            $expected = 7
+            $size = ($files | Measure-Object Length -Sum).Sum
+          }
+          if ($files.Count -ne $expected -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
       - uses: actions/upload-artifact@v4
         if: (github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true) || (github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true)
         with:
@@ -97,6 +115,7 @@ jobs:
             release/Ravel-Launcher-Tauri-*-windows-x64.zip.sha256
             release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe
             release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sha256
+            release/Ravel-Launcher-Tauri-*-windows-x64-setup.exe.sig
           if-no-files-found: error
 
   unix:
@@ -170,6 +189,10 @@ jobs:
       - name: Build native DMG or AppImage
         if: matrix.mode == 'native'
         shell: bash
+        env:
+          RAVEL_SIGN_UPDATES: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         run: bash scripts/package-tauri-unix.sh
       - name: Check package size
         if: matrix.mode == 'native'
@@ -178,7 +201,11 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           files=(release/Ravel-Launcher-Tauri-*-${{ matrix.os }}-${{ matrix.arch }}.*)
-          test "${#files[@]}" -eq 2
+          expected=2
+          if [[ "${{ inputs.sign_updates == true && startsWith(github.ref, 'refs/tags/v') }}" = true ]]; then
+            if [[ "${{ matrix.os }}" = macos ]]; then expected=5; else expected=3; fi
+          fi
+          test "${#files[@]}" -eq "$expected"
           size=$(wc -c "${files[@]}" | tail -1 | awk '{ print $1 }')
           test "$size" -gt 0 && test "$size" -le 209715200
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the native DMG or AppImage without a signing secret or updater.
+# Build native packages; sign updater artifacts only for explicitly enabled trusted releases.
 set -euo pipefail
 shopt -s nullglob
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,10 +20,20 @@ mkdir -p release src-tauri/target/ravel-icons
 cli=(npm exec --yes --package=@tauri-apps/cli@2.13.1 -- tauri)
 "${cli[@]}" icon --output src-tauri/target/ravel-icons src-tauri/icons/icon.png
 npm run tauri:ui
+extra_config=()
+if [[ "${RAVEL_SIGN_UPDATES:-false}" = true ]]; then
+  node -e "if (!require('./src-tauri/tauri.conf.json').plugins.updater.pubkey.trim()) process.exit(1)"
+  [[ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]] || { echo 'Signing secret missing' >&2; exit 1; }
+  extra_config=(--config src-tauri/tauri.updater.conf.json)
+fi
 # Avoid selecting a stale candidate after a local rebuild.
-stale=("$bundle_dir"/*."$extension")
+stale=("$bundle_dir"/*."$extension" "$bundle_dir"/*."$extension".sig "$out/bundle/macos"/*.app.tar.gz "$out/bundle/macos"/*.app.tar.gz.sig)
 if (( ${#stale[@]} )); then rm -f -- "${stale[@]}"; fi
-APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build --config src-tauri/tauri.unix-bundle.conf.json --bundles "$bundle" --target "$target"
+if [[ "${RAVEL_SIGN_UPDATES:-false}" = true && "$os" = macos ]]; then
+  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build --config src-tauri/tauri.unix-bundle.conf.json "${extra_config[@]}" --bundles app,dmg --target "$target"
+else
+  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build --config src-tauri/tauri.unix-bundle.conf.json "${extra_config[@]}" --bundles "$bundle" --target "$target"
+fi
 candidates=("$bundle_dir"/*."$extension")
 (( ${#candidates[@]} == 1 )) && [[ -s "${candidates[0]}" ]] || { echo 'Expected exactly one non-empty native package' >&2; exit 1; }
 binary="$out/ravel-launcher-tauri"
@@ -42,5 +52,18 @@ else
   chmod +x "release/$name"
   file "release/$name" | grep -q 'ELF 64-bit.*x86-64'
   (cd release && sha256sum "$name" > "$name.sha256" && sha256sum -c "$name.sha256")
+fi
+if [[ "${RAVEL_SIGN_UPDATES:-false}" = true ]]; then
+  if [[ "$os" = macos ]]; then
+    updates=("$out/bundle/macos"/*.app.tar.gz)
+    (( ${#updates[@]} == 1 )) && [[ -s "${updates[0]}" && -s "${updates[0]}.sig" ]] || { echo 'Missing macOS updater archive or signature' >&2; exit 1; }
+    updater_name="Ravel-Launcher-Tauri-$version-$os-$arch.app.tar.gz"
+    cp "${updates[0]}" "release/$updater_name"
+    cp "${updates[0]}.sig" "release/$updater_name.sig"
+    (cd release && shasum -a 256 "$updater_name" > "$updater_name.sha256")
+  else
+    [[ -s "${candidates[0]}.sig" ]] || { echo 'Missing AppImage update signature' >&2; exit 1; }
+    cp "${candidates[0]}.sig" "release/$name.sig"
+  fi
 fi
 printf 'Packaged %s\n' "$name"

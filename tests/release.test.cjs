@@ -120,6 +120,16 @@ test('ARM64 pull requests cross-compile without weakening the native distributio
  assert.match(y,/uses: actions\/upload-artifact@v4\s+if: matrix.mode == 'native'/);
  assert.doesNotMatch(y,/continue-on-error|\|\| true/);
  assert.match(release,/upload_distribution: true/);
- assert.match(release,/needs: package/);
+ assert.match(release,/needs: \[validate, package\]/);
  assert.ok(release.includes('"$prefix-macos-arm64.dmg"'));
+});
+
+test('signed updater artifacts are generated only by the validated tag packaging path',()=>{
+ const release=read('.github/workflows/windows-portable.yml');
+ const native=read('.github/workflows/tauri-prototype.yml');
+ assert.match(release,/sign_updates: \$\{\{ needs\.validate\.outputs\.sign_updates == 'true' \}\}/);
+ assert.match(release,/node scripts\/create-update-manifest\.cjs release/);
+ assert.match(release,/release\/latest\.json/);
+ assert.match(native,/inputs\.sign_updates == true && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+ assert.equal(JSON.parse(read('src-tauri/tauri.updater.conf.json')).bundle.createUpdaterArtifacts,true);
 });
