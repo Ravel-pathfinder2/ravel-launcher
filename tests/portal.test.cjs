@@ -8,7 +8,7 @@ function load(path,resolve=()=>{throw Error('Unexpected import')}) {
  new Function('exports','require',js)(result,resolve);return result;
 }
 const defaults=load('src/defaults.ts');
-const {PORTAL_PAGES,PORTAL_SECTIONS,portalCodexUrl,gameServers,selectedPlayServer}=load('src/portalModel.ts',id=>{assert.equal(id,'./defaults');return defaults});
+const {PORTAL_PAGES,PORTAL_SECTIONS,portalCodexUrl,gameServers,selectedPlayServer,officialCodexAccountUrl,readCodexMode}=load('src/portalModel.ts',id=>{assert.equal(id,'./defaults');return defaults});
 test('all portal routes are unique same-origin GET navigation destinations and are never built from arbitrary input',()=>{
  const base=defaults.DEFAULT_CODEX;const seen=new Set();
  for(const sections of Object.values(PORTAL_SECTIONS))for(const section of sections)for(const link of section.links){
@@ -43,4 +43,18 @@ test('portal exposes the full navigation, a persistent dock, version and bundled
  assert.match(css,/\.launch-dock\{grid-column:2;grid-row:2/);
  assert.ok(fs.statSync('public/ravel-portal.webp').size<300000);
  assert.match(main,/await leaveGame\(favorite\?undefined:'Jouer'\)/);
+});
+
+test('Codex account navigation only targets official HTTPS login/logout outside /codex/',()=>{
+ const base=defaults.DEFAULT_CODEX;
+ assert.equal(officialCodexAccountUrl(base,'login'),'https://www.ravel.pathfinder2.fr/login');
+ assert.equal(officialCodexAccountUrl(base.slice(0,-1),'logout'),'https://www.ravel.pathfinder2.fr/logout');
+ for(const url of ['https://custom.example/codex/','http://www.ravel.pathfinder2.fr/codex/','https://user:pass@www.ravel.pathfinder2.fr/codex/','https://www.ravel.pathfinder2.fr/codex/?next=evil','https://www.ravel.pathfinder2.fr/codex/#test','https://www.ravel.pathfinder2.fr/codex/other','https://www.ravel.pathfinder2.fr.evil.example/codex/','invalid']){
+  assert.equal(officialCodexAccountUrl(url,'login'),null);
+ }
+ assert.equal(officialCodexAccountUrl(base,'../admin'),null);
+ assert.equal(officialCodexAccountUrl(base,'https://evil.example/'),null);
+ assert.equal(readCodexMode(null),'integrated');
+ assert.equal(readCodexMode('browser'),'browser');
+ assert.equal(readCodexMode('bad'),'integrated');
 });

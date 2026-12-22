@@ -132,3 +132,5 @@ body{overflow:hidden}
 .update-facts div{min-width:120px}.update-facts dt{color:var(--codex-muted);font-size:12px}.update-facts dd{margin:4px 0 0;color:var(--codex-text);font-weight:600}
 .update-result{margin-top:10px}.update-result:empty{display:none}.update-available{color:#b9dcb0}
 .update-note{font-size:12px;color:var(--codex-muted);margin-top:10px;line-height:1.55}
+
+.discord-identity{display:flex;align-items:center;gap:12px;margin:12px 0}.discord-identity img{border-radius:50%;object-fit:cover}.discord-identity p{margin:4px 0 0}

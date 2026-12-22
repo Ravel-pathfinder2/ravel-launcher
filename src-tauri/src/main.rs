@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod release_check;
+mod discord_auth;
 
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
@@ -382,9 +383,11 @@ async fn check_updates(caller: tauri::webview::Webview, current: State<'_, Curre
 fn main() {
     tauri::Builder::default()
         .manage(CurrentView::default())
+        .manage(discord_auth::DiscordState::default())
         .invoke_handler(tauri::generate_handler![
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
-            clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates
+            clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates,
+            discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel
         ])
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
