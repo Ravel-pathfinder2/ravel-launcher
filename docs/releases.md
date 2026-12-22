@@ -8,7 +8,17 @@ Un numéro de version est partagé par package.json, package-lock.json, Cargo.to
 Les tags de publication sont de la forme `v0.3.0-alpha.2`, exactement alignés sur cette version.
 Ne jamais déplacer un tag de version publié ni substituer un ZIP provenant d'un autre commit.
 
+### Périmètre de la première version stable (V1.0)
+
+- **Windows x64 uniquement** : EXE portable, installateur NSIS et ZIP facultatif, avec leurs empreintes ; validation réelle de la connexion Discord, des intégrations Codex et Foundry, des sessions, de l'installation et des mises à jour signées.
+- **Après la V1.0** : stabilisation et distribution officielle de macOS (Intel et Apple Silicon) et de Linux après validation native. Ces cibles restent expérimentales et ne constituent pas des critères de validation de la première version stable.
+- Conserver Tauri 2, Rust, React et TypeScript, sans surcoût ni modification de CODEXV1.
+
+Le workflow de distribution actuel est encore multiplateforme et exige ses six paquets. Avant la V1.0, adapter les workflows et les vérifications requises de façon à rendre la distribution Windows indépendante des jobs Unix, sans supprimer les garde-fous Windows. Les builds Unix peuvent rester des vérifications expérimentales non bloquantes pour la V1.0. Ne pas publier tel quel un brouillon multiplateforme pour la première version stable.
+
 ### Fichiers à télécharger
+
+Le tableau ci-dessous décrit les formats préparés par le pipeline de préversion existant. Seuls les formats Windows x64 sont prévus pour la V1.0 ; les autres restent expérimentaux.
 
 Dans GitHub Releases, choisir le fichier correspondant à son système (préfixe `Ravel-Launcher-Tauri-<version>-`) :
 
@@ -23,8 +33,10 @@ Chaque fichier possède son `.sha256`. Le SHA-256 vérifie l'intégrité, pas la
 
 ## Préparer puis publier
 
+Les étapes ci-dessous décrivent le pipeline de préversion existant. Appliquer le périmètre Windows seul ci-dessus avant toute publication de la V1.0.
+
 1. Vérifier la licence, les droits des ressources, l'absence de secrets et d'adresses e-mail personnelles dans les sources, et les protections de branches. Ne pas modifier CODEXV1.
-2. Sur un dépôt public, une PR modifiant la distribution et fusionnée dans `dev` déclenche le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml). Les artefacts sont conservés pendant 24 h ; le dépôt doit rester public pour utiliser les runners hébergés. Une exécution manuelle avec `upload_distribution` permet aussi de produire tous les paquets. Les PR contrôlent les builds sans conserver d'artefacts : Windows, Linux et macOS Intel exécutent leurs tests natifs ; Apple Silicon est compilé depuis macOS Intel (exécutable et tests, sans exécution ARM64 ni DMG). Les exécutions manuelles et la préparation de distribution utilisent toujours un runner Apple Silicon natif, avec tests Rust et DMG obligatoires. Une compilation croisée ne constitue pas une validation native.
+2. Sur un dépôt public, une PR modifiant la distribution et fusionnée dans `dev` déclenche le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml). Les artefacts sont conservés pendant 24 h. Après fusion de la [PR #28](https://github.com/Saurusius/ravel-launcher/pull/28), les PR et pushes concernés valident Windows x64 sans lancer de jobs Unix ; les PR ne conservent pas d'artefacts. Une exécution manuelle avec `validate_unix` permet les validations facultatives Linux et macOS Intel et la compilation croisée Apple Silicon. Cocher `upload_distribution` pour produire tous les paquets ; cette demande et le workflow de release utilisent un runner Apple Silicon natif, avec tests Rust et DMG obligatoires. Une compilation croisée ne constitue pas une validation native.
 3. Valider chaque paquet sur son système (démarrage, intégrations, plein écran, glisser-déposer, retour, stockage des sessions), ainsi que l'installation et la désinstallation NSIS ; voir [mode jeu](game-validation.md) et [Windows](windows-installer.md). Tester en particulier les avertissements de signature sans contourner les protections.
 4. Promouvoir `dev` vers `main` par PR après validation. Activer le workflow de release s'il était désactivé. Créer un tag `v<version>` exactement aligné sur la version du commit validé de `main`. Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) réutilise le pipeline natif et crée uniquement un brouillon de release avec les six paquets et leurs six empreintes (et, si configuré, les archives et signatures d’updater et le manifeste versionné) ; une préversion est marquée comme telle. Aucun tag n'est créé ou déplacé automatiquement, aucune release existante n'est écrasée.
 5. Contrôler le tag, les notes et les fichiers du brouillon, puis publier manuellement uniquement après validation. Les joueurs téléchargent alors directement le fichier choisi, sans passer par Actions.
