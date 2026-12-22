@@ -68,7 +68,7 @@ export function StatusOverview({ status, onOpen }: { status: StatusModel; onOpen
   </button>;
 }
 
-export default function RavelStatus({ status }: { status: StatusModel }) {
+export default function RavelStatus({ status, announcements }: { status: StatusModel; announcements?: React.ReactNode }) {
   const summary = summarizeStatus(status.results);
   return <section className="status-page">
     <div className="status-hero">
@@ -89,6 +89,7 @@ export default function RavelStatus({ status }: { status: StatusModel }) {
         <div><strong>{summary.unknown}</strong><span>Non vérifiés</span></div>
       </div>
     </div>
+    {announcements}
     <section className="restart-notice" aria-label="Redémarrage quotidien des serveurs de jeu">
       <span className="restart-clock" aria-hidden="true"/>
       <div className="restart-message"><h2>Redémarrage quotidien</h2><p>Serveurs de jeu {new Intl.ListFormat('fr-FR', { style: 'long', type: 'conjunction' }).format(GAME_RESTART_SCHEDULE.serverIds.map(id=>id.replace('ravel-','')))}. Une reconnexion peut être nécessaire.</p></div>

@@ -2,6 +2,7 @@
 mod release_check;
 mod discord_auth;
 mod presence;
+mod maintenance;
 
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
@@ -371,6 +372,15 @@ async fn server_availability(caller: tauri::webview::Webview, url: String) -> Re
 }
 
 #[tauri::command]
+async fn fetch_maintenance(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<String, String> {
+    authorized(&caller)?;
+    let playing = current.0.lock().map_err(|_| "État indisponible")?
+        .as_ref().is_some_and(|(_, _, _, visible)| *visible);
+    if playing { return Err("Annonces indisponibles pendant une session intégrée.".into()); }
+    maintenance::fetch_feed().await
+}
+
+#[tauri::command]
 async fn check_updates(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<Option<String>, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
@@ -396,7 +406,7 @@ fn main() {
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
             clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates,
             discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel,
-            presence_sync
+            presence_sync, fetch_maintenance
         ])
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
