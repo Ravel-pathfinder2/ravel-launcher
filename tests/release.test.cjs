@@ -105,3 +105,21 @@ test('release metadata matches the package, npm lock, Rust and Tauri versions',(
  assert.ok(notes.includes(pkg.version));
 });
 
+
+test('ARM64 pull requests cross-compile without weakening the native distribution gate',()=>{
+ const y=read('.github/workflows/tauri-prototype.yml');
+ const release=read('.github/workflows/windows-portable.yml');
+ assert.ok(y.includes("github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26'"));
+ assert.ok(y.includes("github.event_name == 'pull_request' && inputs.upload_distribution != true && 'cross' || 'native'"));
+ assert.match(y,/Cross-compile ARM64 executable and tests \(no execution\)\s+if: matrix.mode == 'cross'/);
+ assert.match(y,/cargo test --release --no-run --manifest-path src-tauri\/Cargo.toml --target aarch64-apple-darwin/);
+ assert.match(y,/cargo build --release --manifest-path src-tauri\/Cargo.toml --target aarch64-apple-darwin/);
+ assert.match(y,/Verify native Apple Silicon host\s+if: matrix.mode == 'native' && matrix.target == 'aarch64-apple-darwin'/);
+ assert.match(y,/Run native Rust tests\s+if: matrix.mode == 'native'\s+run: cargo test --release --manifest-path/);
+ assert.match(y,/Build native DMG or AppImage\s+if: matrix.mode == 'native'/);
+ assert.match(y,/uses: actions\/upload-artifact@v4\s+if: matrix.mode == 'native'/);
+ assert.doesNotMatch(y,/continue-on-error|\|\| true/);
+ assert.match(release,/upload_distribution: true/);
+ assert.match(release,/needs: package/);
+ assert.ok(release.includes('"$prefix-macos-arm64.dmg"'));
+});

@@ -2,12 +2,12 @@
 
 ## CI
 
-Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les pull requests n'envoient pas de ZIP. Pour un test Windows, déclencher `Tauri Rust desktop` manuellement avec `upload_windows_artifact` ; les quatre fichiers temporaires sont limités ensemble à 100 Mio et à 24 h. Réaliser les validations localement tant que le dépôt est privé.
+Les jobs GitHub Actions hébergés ne sont exécutés que lorsque le dépôt est public, afin d’éviter la consommation payante en mode privé. Les pull requests ne téléversent pas de paquets. Pour un test Windows, déclencher `Tauri Rust desktop` manuellement avec `upload_windows_artifact` ; les six fichiers temporaires sont limités ensemble à 100 Mio et à 24 h. Réaliser les validations localement tant que le dépôt est privé.
 
-Le workflow `Tauri Rust desktop` compile et exécute les tests existants sur Windows x64, macOS Apple Silicon (arm64), macOS Intel (x64) et Ubuntu 24.04 x64. La vérification native comprend la compilation de l'interface, les tests Rust et la création de l'exécutable en release. Les échecs d'une cible Unix n'annulent pas les autres.
+Le workflow `Tauri Rust desktop` compile et exécute les tests natifs sur Windows x64, macOS Intel (x64) et Ubuntu 22.04 x64. Pour les PR sans demande de distribution, la cible Apple Silicon `aarch64-apple-darwin` est compilée sur un Mac Intel hébergé : compilation de l'exécutable et des exécutables de test, vérification de l'architecture, sans exécution native ni DMG. Pour les exécutions manuelles, les builds de distribution et les pushes déclenchés sur `dev`, le runner Apple Silicon natif exécute les tests Rust, génère et vérifie le DMG. Le workflow de release ne peut pas produire son brouillon sans les six paquets et empreintes vérifiés. Les échecs d'une cible Unix n'annulent pas les autres.
 
 - Windows compile le setup NSIS et le ZIP à partir du même exécutable x64, vérifie les empreintes et le budget de taille. Aucun binaire de PR n'est téléversé.
-- macOS et Linux : validation de compilation uniquement ; aucun DMG, AppImage ni publication dans cette PR. Ces binaires ne sont pas distribués tant que l'isolation des sessions n'est pas validée.
+- macOS Intel et Linux : DMG et AppImage compilés et vérifiés, sans téléversement en PR. Le DMG Apple Silicon est réservé aux exécutions natives (hors validation croisée). Les binaires ne sont pas distribués tant que l'isolation des sessions n'est pas validée.
 - L'icône PNG RGBA 256×256 est extraite sans modification graphique de l'icône ICO officielle existante.
 - Le fichier de verrouillage npm est suivi, et les installations utilisent `npm ci`. Le verrouillage Cargo reste à ajouter ; les compilations natives ne sont donc pas encore strictement reproductibles. Ne pas traiter des résultats CI comme une certification de sécurité.
 

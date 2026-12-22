@@ -107,19 +107,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Standard public arm64 runner; macos-15 jobs were cancelled before startup.
-          - runner: macos-26
-            label: macOS arm64
+          # PR-only cross-compilation avoids the saturated hosted ARM64 queue.
+          # Distribution requests and all non-PR runs always use the native host.
+          - runner: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26' }}
+            label: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macOS arm64 (cross-compile)' || 'macOS arm64' }}
+            mode: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'cross' || 'native' }}
             arch: arm64
             os: macos
             target: aarch64-apple-darwin
           - runner: macos-15-intel
             label: macOS x64
+            mode: native
             arch: x64
             os: macos
             target: x86_64-apple-darwin
           - runner: ubuntu-22.04
             label: Linux x64
+            mode: native
             arch: x64
             os: linux
             target: x86_64-unknown-linux-gnu
@@ -146,12 +150,29 @@ jobs:
         run: npm run tauri:ui
       - name: Ensure Rust target
         run: rustup target add ${{ matrix.target }}
+      - name: Cross-compile ARM64 executable and tests (no execution)
+        if: matrix.mode == 'cross'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          cargo test --release --no-run --manifest-path src-tauri/Cargo.toml --target aarch64-apple-darwin
+          cargo build --release --manifest-path src-tauri/Cargo.toml --target aarch64-apple-darwin
+          file src-tauri/target/aarch64-apple-darwin/release/ravel-launcher-tauri | grep -q 'arm64'
+          echo 'Apple Silicon: cross-compilation only; native tests and DMG remain mandatory before distribution.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify native Apple Silicon host
+        if: matrix.mode == 'native' && matrix.target == 'aarch64-apple-darwin'
+        shell: bash
+        run: test "$(uname -m)" = arm64
       - name: Run native Rust tests
+        if: matrix.mode == 'native'
         run: cargo test --release --manifest-path src-tauri/Cargo.toml --target ${{ matrix.target }}
       - name: Build native DMG or AppImage
+        if: matrix.mode == 'native'
         shell: bash
         run: bash scripts/package-tauri-unix.sh
       - name: Check package size
+        if: matrix.mode == 'native'
         shell: bash
         run: |
           set -euo pipefail
@@ -161,7 +182,7 @@ jobs:
           size=$(wc -c "${files[@]}" | tail -1 | awk '{ print $1 }')
           test "$size" -gt 0 && test "$size" -le 209715200
       - uses: actions/upload-artifact@v4
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true)
+        if: matrix.mode == 'native' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true))
         with:
           name: Ravel-Launcher-Tauri-${{ matrix.os }}-${{ matrix.arch }}
           retention-days: 1

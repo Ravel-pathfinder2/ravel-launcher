@@ -3,6 +3,7 @@ import type {DiscordProfile} from './DiscordAccount';
 import type {PresenceActivity, PresenceStatus} from './presenceModel';
 Object.assign(window,{
  ravel:{
+  fetchMaintenance:()=>invoke<string>('fetch_maintenance'),
   presenceSync:(activity:PresenceActivity|null,retry:boolean)=>invoke<PresenceStatus>('presence_sync',{activity,retry}),
   discordLogin:()=>invoke<DiscordProfile>('discord_login'),
   discordStatus:()=>invoke<DiscordProfile|null>('discord_status'),

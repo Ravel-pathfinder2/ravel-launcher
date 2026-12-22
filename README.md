@@ -67,6 +67,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 - Un seul cycle partagé ; les contrôles ne démarrent pas pendant une partie ni dans le Codex intégré.
 - Délais de cinq secondes, requêtes HTTP natives Tauri limitées aux six adresses officielles, sans accès ni suivi des redirections. Les serveurs personnels et le Codex personnalisé ne sont pas sondés.
 - « En ligne » signifie que l'adresse répond en HTTP (succès ou redirection), pas qu'une partie ou l'authentification est effectivement disponible.
+- Annonces officielles de maintenance ou d’incident : fichier public du launcher, sans bot ni backend. Affichage dans Ravel Status et sur l’accueil, avec expiration, sans incidence sur les contrôles HTTP. [Guide de publication](docs/maintenance-announcements.md).
 - Redémarrage quotidien annoncé des serveurs de jeu 2, 3 et 4 à **10 h, heure de Paris**, hors hub. Il s'agit d'une information, pas d'une commande de redémarrage ni d'une détection automatique de maintenance.
 - Centre de dépannage : version, moteur, indication réseau, dernier état des six services et rapport texte copiable/exportable à partager volontairement. Aucun cookie, accès, URL personnelle ou journal web n'est collecté dans ce rapport. L'effacement des sessions reste accessible dans Profil, avec confirmation.
 
@@ -121,7 +122,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
 | **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
 | **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
-| **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale, validation native à poursuivre |
+| **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale ; annonces de maintenance intégrées, validation réelle à poursuivre |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
 
 ### Priorités avant la V1.0
@@ -137,7 +138,7 @@ Les annonces restent strictement limitées à la disponibilité technique des se
 
 - **Mises à jour** : déterminer un canal HTTPS de distribution accessible aux utilisateurs autorisés, définir le format des installateurs, générer et conserver les clés de signature hors du dépôt, vérifier le mécanisme de mise à jour. Aucun secret GitHub ne sera embarqué dans le client.
 - **Discord** : application dédiée enregistrée. La présence facultative utilise le client Discord de bureau local, uniquement après consentement dans Paramètres ; elle ne vaut pas authentification. Voir [le guide Ravel Social](docs/ravel-social.md).
-- **Annonces** : disposer d'une source officielle de maintenance dédiée, indépendante du Codex, avec schéma et politique d'expiration. Une absence de données n'est pas la preuve que tous les services fonctionnent.
+- **Annonces** : source publique dédiée dans `announcements/maintenance.json`, indépendante du Codex, schéma validé et expiration obligatoire. Une absence de données n'est pas la preuve que tous les services fonctionnent.
 
 ## Architecture technique
 
