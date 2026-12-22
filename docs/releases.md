@@ -5,7 +5,7 @@
 Une seule page de distribution : [GitHub Releases](https://github.com/Saurusius/ravel-launcher/releases).
 `dev` est la branche d'intégration ; `main` est la branche de distribution.
 Un numéro de version est partagé par package.json, package-lock.json, Cargo.toml et tauri.conf.json.
-Les tags de publication sont de la forme `v0.3.0-alpha.2`, exactement alignés sur cette version.
+Les tags de publication sont de la forme `v0.3.0-beta.1`, exactement alignés sur la version du code. Pour cette première bêta, vérifier le package Windows et les signatures du brouillon avant toute publication volontaire.
 Ne jamais déplacer un tag de version publié ni substituer un ZIP provenant d'un autre commit.
 
 ### Périmètre de la première version stable (V1.0)

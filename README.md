@@ -8,7 +8,7 @@
 
 Client desktop indépendant pour la communauté Ravel et ses parties Pathfinder 2e sur Foundry VTT.
 
-![Statut](https://img.shields.io/badge/Statut-Alpha-9a6700?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-333333?style=flat-square&logo=tauri) ![Rust](https://img.shields.io/badge/Rust-Desktop-333333?style=flat-square&logo=rust) ![React](https://img.shields.io/badge/React-UI-333333?style=flat-square&logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript) ![Licence](https://img.shields.io/badge/Licence-MIT-2f855a?style=flat-square)
+![Statut](https://img.shields.io/badge/Statut-Beta-9a6700?style=flat-square) ![Tauri](https://img.shields.io/badge/Tauri-2-333333?style=flat-square&logo=tauri) ![Rust](https://img.shields.io/badge/Rust-Desktop-333333?style=flat-square&logo=rust) ![React](https://img.shields.io/badge/React-UI-333333?style=flat-square&logo=react) ![TypeScript](https://img.shields.io/badge/TypeScript-Vite-3178c6?style=flat-square&logo=typescript) ![Licence](https://img.shields.io/badge/Licence-MIT-2f855a?style=flat-square)
 
 </div>
 
@@ -107,18 +107,18 @@ Le changement est diffusé automatiquement aux clients compatibles à la prochai
 
 ## Télécharger et tester
 
-**Version alpha : ne pas considérer comme une distribution stable ou signée.**
+**Bêta Windows x64 en préparation : version de test, non stable.** La signature de l'updater ne remplace pas Authenticode ; les avertissements Windows restent possibles.
 
 ### Canal officiel : GitHub Releases
 
 Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare une distribution Windows x64 : EXE portable à lancer directement, installateur NSIS et ZIP facultatif. Chaque paquet dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur Windows avant publication. WebView2 Runtime est requis et les exécutables ne sont pas signés Authenticode. Les paquets DMG et AppImage restent expérimentaux, hors release. La recherche automatique est intégrée ; la clé publique de production est configurée ; l’installation signée nécessite des secrets de signature GitHub Actions correspondants et une validation Windows.
 
-Le dépôt de publication est public. À ce jour, aucune release GitHub n'est publiée dans ce dépôt ; les artefacts de CI sont temporaires et ne remplacent pas une release.
+Le dépôt de publication est public. Les binaires officiels sont disponibles sur GitHub Releases uniquement après publication volontaire ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
 | Branche | Version du code | État |
 | --- | --- | --- |
-| `main` | 0.2.0-alpha.2 | Alpha de référence, ZIP portable Windows |
-| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; paquets et mises à jour Windows à valider |
+| `main` | Commit de distribution validé | Version publiée identifiée par son tag GitHub Release |
+| `dev` | 0.3.0-beta.1 | Première bêta Windows, validation native et signature à tester |
 
 Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
 
@@ -138,8 +138,8 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | Jalon | Objectif | État |
 | --- | --- | --- |
 | **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
-| **0.3.0** | Installateur NSIS en validation ; updater signé préparé ; clé et validation native à réaliser | En cours |
-| **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
+| **0.3.0** | Première bêta Windows ; installateur NSIS et updater signé préparés, essai réel de mise à jour à réaliser | Bêta en préparation |
+| **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | Fonctionnalités présentes en bêta ; essais réels requis |
 | **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale ; annonces de maintenance intégrées, validation réelle à poursuivre |
 | **1.0.0** | Première distribution stable publique, Windows x64 uniquement ; validation fonctionnelle et sécurité | À faire |
 | **Après la V1.0** | Stabiliser et distribuer macOS (Intel et Apple Silicon) et Linux, après validation native | Reporté |

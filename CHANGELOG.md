@@ -1,10 +1,22 @@
 # Changelog
 
-## À venir — distribution et mises à jour
+## 0.3.0-beta.1 — en préparation
 
-- Recherche manuelle des nouvelles versions publiées depuis Paramètres, avec sélection SemVer compatible stable/préversion et accès aux releases officielles. Aucun téléchargement, aucune installation ni signature automatique.
+### Portail et mode jeu
+- Portail Ravel avec navigation standard ou compacte (icônes uniquement), raccourcis du Codex, liens vers le support Discord, accès aux serveurs et Ravel Status.
+- Ravel Connected : parcours Discord OAuth2 PKCE et accès aux services Codex, dont les sessions et permissions restent indépendantes.
+- Foundry intégré, plein écran, mode immersif, reprise de table conservée, accès aux ressources en jeu.
+- Discord Rich Presence facultative et annonces de maintenance limitées à la disponibilité technique des services.
 
-- Distribution native préparée : EXE Windows x64 direct, setup et ZIP facultatifs, DMG macOS Intel/Apple Silicon et AppImage Linux x64, empreintes SHA-256 et release en brouillon après tag validé.
+### Apparence
+- Thème Ravel administrable et fond personnalisé local ; bannière, titre et motto, vidéo MP4 facultative et première piste MP3 actualisables sans réinstallation.
+- Intro d'environ trois secondes, volume réglable et musique suspendue pendant les sessions intégrées, même lorsqu'une table reste masquée.
+
+### Distribution
+- Première préversion Windows x64 : EXE portable, setup NSIS et ZIP avec leurs empreintes SHA-256.
+- Clé publique de signature Tauri intégrée ; manifeste Windows NSIS versionné et installation signée après confirmation, hors partie. Téléchargement manuel pour les formats portables.
+- Publication uniquement depuis un tag validé sur main, via brouillon GitHub Release. macOS et Linux restent expérimentaux et ne bloquent pas la distribution Windows.
+- Avant publication : tester les paquets, la connexion Discord/Codex/Foundry, la musique et la sécurité des sessions sur Windows ; valider ensuite une mise à jour réelle entre deux préversions signées. Aucun frais supplémentaire prévu, aucune modification de CODEXV1.
 
 ## 0.3.0-alpha.2 — en préparation
 
