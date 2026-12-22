@@ -101,7 +101,7 @@ Le changement est diffusé automatiquement aux clients compatibles à la prochai
 
 - Premier lancement : connexion Discord proposée, puis parcours d'accès au Codex, avec mode invité explicite. L'identité Discord native utilise OAuth2 PKCE dans le navigateur, sans secret embarqué. Le Codex conserve son propre flux d'authentification, sa session et ses droits : une connexion Discord au launcher ne vaut pas connexion au Codex. Aucun transfert de session Codex ni contournement des permissions. Le parcours natif reste à valider sous Windows x64 avant la V1.0, puis sur macOS et Linux avant leur distribution.
 - Présence Discord facultative, désactivée par défaut : trois états génériques (launcher, Codex intégré ou table virtuelle ouverte) via le client Discord de bureau. Aucun nom de serveur, personnage, URL ni identifiant de compte transmis par le launcher. [Documentation Ravel Social](docs/ravel-social.md).
-- Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
+- Profils de jeu Joueur et MJ sur Windows : accès saisis dans Paramètres, conservés dans le coffre natif et utilisés pour tenter la connexion automatique sur le serveur officiel choisi. Connexion manuelle toujours disponible. Voir [Accès Foundry](docs/secure-storage.md).
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
 - Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
 

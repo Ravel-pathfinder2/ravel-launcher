@@ -1,4 +1,5 @@
 import React from 'react';
+import {FoundryProfilePicker,type FoundryProfile} from './FoundryProfiles';
 import {type Server} from './defaults';
 import {type PortalPage, type PortalLink, type CodexMode, PORTAL_SECTIONS, CODEX_PERSONAL_LINKS, gameServers} from './portalModel';
 import {ServiceBadge, type useRavelStatus} from './RavelStatus';
@@ -35,8 +36,9 @@ export function PortalIcon({name,className=''}:{name:string;className?:string}){
 }
 export const PAGE_ICONS:Record<PortalPage,string>={Accueil:'home',Jouer:'play',Personnages:'users',Aventures:'swords',Codex:'book',Communauté:'globe',Ressources:'library',Statut:'activity',Profil:'user',Paramètres:'settings'};
 
-export function LaunchDock({servers,favorite,status,onSelect,onLaunch,onManage}:{servers:Server[];favorite?:Server;status:ReturnType<typeof useRavelStatus>;onSelect:(id:string)=>void;onLaunch:()=>void;onManage:()=>void}){
+export function LaunchDock({servers,favorite,status,onSelect,onLaunch,onManage,profile,onProfile,profileDisabled}:{profile:FoundryProfile;onProfile:(p:FoundryProfile)=>void;profileDisabled:boolean;servers:Server[];favorite?:Server;status:ReturnType<typeof useRavelStatus>;onSelect:(id:string)=>void;onLaunch:()=>void;onManage:()=>void}){
   return <div className="launch-dock" aria-label="Lancement du jeu">
+    <div className="dock-server dock-profile"><PortalIcon name="user"/><FoundryProfilePicker id="dock-profile-select" value={profile} onChange={onProfile} disabled={profileDisabled}/></div>
     <div className="dock-server"><PortalIcon name="server"/><div className="dock-server-info"><label htmlFor="dock-server-select">Serveur de jeu</label><select id="dock-server-select" value={favorite?.id||''} onChange={e=>onSelect(e.target.value)}><option value="" disabled>Choisir un serveur</option>{gameServers(servers).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
       {favorite?.official&&<ServiceBadge state={status.results[favorite.id]} compact/>}
       {favorite&&!favorite.official&&<span className="dock-personal">Personnel · non sondé</span>}

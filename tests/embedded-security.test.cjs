@@ -9,11 +9,11 @@ test('Tauri view creation validates the local caller and origin',()=>{
  assert.match(handler,/authorized\(&caller\)\?/);
  assert.match(handler,/valid_url\(&url, &kind\)\?/);
  assert.match(handler,/WebviewUrl::External\(address\)/);
- assert.match(handler,/profile_identifier\(profile\(&kind\)\)/);
+ assert.match(handler,/profile_identifier\(profile_id\)/);
  assert.match(handler,/on_navigation\(move \|next\| next.origin\(\) == origin\)/);
  assert.match(handler,/NewWindowResponse::Deny/);
  assert.match(handler,/PermissionResponse::Deny/);
- assert.match(bridge,/invoke<void>\('open_view',\{url,kind:'foundry'\}\)/);
+ assert.match(bridge,/invoke<void>\('open_view',\{url,kind:'foundry',foundryProfile\}\)/);
  assert.match(bridge,/invoke<void>\('open_view',\{url,kind:'codex'\}\)/);
 });
 
@@ -21,7 +21,7 @@ test('Tauri session reset is scoped, validates the caller, and closes its tempor
  const handler=native.split('async fn clear_session(')[1].split('#[derive(')[0];
  assert.match(handler,/authorized\(&caller\)\?/);
  assert.match(handler,/scope != "codex" && scope != "foundry"/);
- assert.match(handler,/profile_identifier\(profile\(&scope\)\)/);
+ assert.match(handler,/profile_identifier\(if scope == "foundry"/);
  assert.match(handler,/temporary.clear_all_browsing_data\(\)/);
  assert.match(handler,/temporary.close\(\)/);
  assert.ok(handler.indexOf('temporary.close()') < handler.indexOf('cleared?;'));

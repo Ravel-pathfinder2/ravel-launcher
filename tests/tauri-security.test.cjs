@@ -15,7 +15,7 @@ test('remote webviews cannot receive local app capabilities',()=>{
  assert.match(native,/authorized\(&caller\)/);
 });
 test('Codex and Foundry have different WebView2 profiles',()=>{
- assert.match(native,/profile_identifier\(profile\(&kind\)\)/);
+ assert.match(native,/profile_identifier\(profile_id\)/);
  assert.match(native,/\[11; 16\]/);
  assert.match(native,/\[22; 16\]/);
 });

@@ -165,3 +165,6 @@ body{overflow:hidden}
 .maintenance-note{margin:10px 0 0}
 
 .wallpaper-settings select{font:inherit;color:var(--codex-text);background:var(--codex-bg);border:1px solid var(--codex-border);border-radius:6px;padding:10px;width:100%}
+
+.dock-profile{flex:0 1 190px}.dock-profile .dock-server-info{min-width:108px}
+@media(max-width:1120px){.dock-profile{flex-basis:134px}.dock-profile .dock-server-info select{font-size:12px}.launch-dock{gap:8px;padding-inline:12px}}
