@@ -42,7 +42,7 @@ test('hosted CI and package jobs fail closed while the repository is private',()
  const native=fs.readFileSync('.github/workflows/tauri-prototype.yml','utf8');
  const release=fs.readFileSync('.github/workflows/windows-portable.yml','utf8');
  // Both the dev and release packages use the same guarded native workflow.
- assert.match(release,/package:\s+needs: validate\s+uses: \.\/\.github\/workflows\/tauri-prototype\.yml\s+with:\s+upload_distribution: true/);
+ assert.match(release,/package:\s+needs: validate\s+uses: \.\/\.github\/workflows\/tauri-prototype\.yml\s+with:\s+upload_windows_artifact: true\s+upload_distribution: false/);
  assert.doesNotMatch(release,/actions\/upload-artifact/);
  assert.equal((native.match(/retention-days: 1\b/g)||[]).length,2);
  assert.match(native,/100MB/);
@@ -51,14 +51,17 @@ test('hosted CI and package jobs fail closed while the repository is private',()
 
 test('PR native builds never create paid-storage artifacts; manual upload is opt-in',()=>{
  const source=fs.readFileSync('.github/workflows/tauri-prototype.yml','utf8');
- assert.match(source,/upload_windows_artifact:[\s\S]*?default: false/);
- const inputs=[...source.matchAll(/upload_distribution:\s*\r?\n(?:[^\n]*\n)*?\s*default: (true|false)/g)];
- assert.equal(inputs.length,2);
- for(const match of inputs) assert.equal(match[1],'false');
+ for(const name of ['upload_windows_artifact','upload_distribution']){
+  const inputs=[...source.matchAll(new RegExp(name+':\\s*\\r?\\n(?:[^\\n]*\\n)*?\\s*default: (true|false)','g'))];
+  assert.equal(inputs.length,2,name);
+  for(const match of inputs) assert.equal(match[1],'false',name);
+ }
  const guards=[...source.matchAll(/uses: actions\/upload-artifact@v4\s+if: ([^\r\n]+)/g)].map(m=>m[1]);
  const dev="(github.event_name == 'push' && github.ref == 'refs/heads/dev')";
- const release="((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true)";
- const windows="(github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true)";
- // Unix packages are never uploaded automatically; only explicit distribution requests.
- assert.deepEqual(guards,[dev+' || '+release+' || '+windows,"matrix.mode == 'native' && "+release]);
+ const requestedEvent="(github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')))";
+ const windows="("+requestedEvent+" && (inputs.upload_distribution == true || inputs.upload_windows_artifact == true))";
+ const unix="("+requestedEvent+" && inputs.upload_distribution == true)";
+ // Both upload inputs default to false, and neither can upload during pull_request events.
+ // Windows-only release calls cannot upload Unix packages.
+ assert.deepEqual(guards,[dev+' || '+windows,"matrix.mode == 'native' && "+unix]);
 });

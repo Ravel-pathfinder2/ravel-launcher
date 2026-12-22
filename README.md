@@ -111,23 +111,23 @@ Le changement est diffusé automatiquement aux clients compatibles à la prochai
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare des téléchargements natifs : Windows x64 (EXE portable à lancer directement, installateur NSIS et ZIP facultatifs), macOS (DMG Apple Silicon et Intel) et Linux x64 (AppImage). Chaque fichier dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur les systèmes concernés avant publication. WebView2 Runtime est requis sous Windows ; macOS peut bloquer les binaires non signés/non notariés, et Linux dépend de la compatibilité système et de FUSE. La recherche automatique est intégrée ; l’installation signée nécessite encore la configuration d’une clé de production et une validation sur chaque système.
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare une distribution Windows x64 : EXE portable à lancer directement, installateur NSIS et ZIP facultatif. Chaque paquet dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur Windows avant publication. WebView2 Runtime est requis et les exécutables ne sont pas signés Authenticode. Les paquets DMG et AppImage restent expérimentaux, hors release. La recherche automatique est intégrée ; l’installation signée nécessite encore la configuration d’une clé de production et une validation Windows.
 
 Le dépôt de publication est public. À ce jour, aucune release GitHub n'est publiée dans ce dépôt ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
 | Branche | Version du code | État |
 | --- | --- | --- |
 | `main` | 0.2.0-alpha.2 | Alpha de référence, ZIP portable Windows |
-| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; paquets natifs Windows, macOS et Linux à valider |
+| `dev` | 0.3.0-alpha.2 | Mode jeu amélioré ; paquets et mises à jour Windows à valider |
 
 Les versions sont distribuées uniquement après validation d'un commit et publication volontaire.
 
 ### Vérification des mises à jour
 
-Le portail vérifie les publications GitHub officielles au démarrage puis toutes les six heures, hors partie. **Paramètres → Mises à jour** permet aussi une recherche manuelle. Le canal stable exclut les préversions. Une installation requiert la confirmation du joueur, une version plus récente et une signature Tauri liée à cette version. Une session intégrée ouverte, même masquée, bloque l'installation. L'EXE/ZIP portable conserve le téléchargement manuel. L'installation signée (NSIS, app macOS, AppImage) reste désactivée tant que la clé publique n'est pas configurée ; voir le [guide d'activation](docs/windows-installer.md).
+Le portail vérifie les publications GitHub officielles au démarrage puis toutes les six heures, hors partie. **Paramètres → Mises à jour** permet aussi une recherche manuelle. Le canal stable exclut les préversions. Une installation requiert la confirmation du joueur, une version plus récente et une signature Tauri liée à cette version. Une session intégrée ouverte, même masquée, bloque l'installation. L'EXE/ZIP portable conserve le téléchargement manuel. L'installation signée via NSIS Windows x64 reste désactivée tant que la clé publique n'est pas configurée ; voir le [guide d'activation](docs/windows-installer.md).
 
 
-Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets Windows de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande ; après la [PR #28](https://github.com/Saurusius/ravel-launcher/pull/28), les validations Unix sont uniquement déclenchées explicitement. Voir le [guide des releases](docs/releases.md).
+Le workflow [Ravel Launcher — Windows Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release Windows x64 uniquement, pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. Il ne lance pas les jobs Unix ; il refuse un tag stable sans clé publique d'updater. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets Windows de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande ; après la [PR #28](https://github.com/Saurusius/ravel-launcher/pull/28), les validations Unix sont uniquement déclenchées explicitement. Voir le [guide des releases](docs/releases.md).
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -147,7 +147,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 ### Priorités avant la V1.0
 
 1. Configurer la clé de signature puis valider les mises à jour signées et le redémarrage contrôlé, sans infrastructure payante.
-2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows x64 ; préparer une distribution stable Windows seule, indépendante des builds Unix.
+2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows x64, sur le pipeline de distribution Windows indépendant des builds Unix.
 3. Vérifier le plein écran F11, la barre immersive, la reprise de la table, les glisser-déposer et les erreurs réseau en conditions réelles.
 4. Effectuer une revue de sécurité, corriger les anomalies bloquantes et publier la première version stable après validation.
 

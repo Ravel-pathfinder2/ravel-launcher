@@ -44,11 +44,11 @@ La CI de développement compile aussi le setup sans téléverser les binaires su
 
 Au démarrage du portail puis toutes les six heures lorsque le portail est visible, le launcher vérifie les 30 publications récentes de GitHub. Une recherche manuelle reste disponible. La sélection SemVer ignore les brouillons, les rétrogradations et les préversions pour un client stable. Aucun téléchargement de binaire n'est lancé en arrière-plan.
 
-L'installation est proposée seulement si un manifeste et une clé publique existent et que le format installé est reconnu : Windows NSIS x64, macOS app Apple Silicon/Intel, Linux AppImage x64. L'EXE et le ZIP portables Windows restent manuels. Les signatures Tauri doivent être valides et liées à la version annoncée. Le client ne reçoit ni secret ni URL d'installation arbitraire. Le joueur confirme l'installation et le redémarrage. Si une session intégrée existe encore (y compris Foundry masqué), terminer la partie, fermer puis rouvrir le launcher avant d'installer.
+Pour la distribution Windows, l'installation est proposée seulement si un manifeste et une clé publique existent et si le format installé est reconnu comme Windows NSIS x64. Les formats macOS et Linux restent expérimentaux et ne figurent pas dans le manifeste publié. L'EXE et le ZIP portables Windows restent manuels. Les signatures Tauri doivent être valides et liées à la version annoncée. Le client ne reçoit ni secret ni URL d'installation arbitraire. Le joueur confirme l'installation et le redémarrage. Si une session intégrée existe encore (y compris Foundry masqué), terminer la partie, fermer puis rouvrir le launcher avant d'installer.
 
 ## Activation par le mainteneur (une seule fois)
 
-Cette PR prépare le code et la chaîne de packaging, sans clé de production. Tant que `plugins.updater.pubkey` est vide, seul le téléchargement manuel est possible. Aucune clé privée ne doit être générée dans un chat ou un environnement partagé.
+Le code et la chaîne de packaging Windows sont préparés, sans clé de production. Tant que `plugins.updater.pubkey` est vide, seul le téléchargement manuel des préversions est possible et le pipeline refuse les tags stables. Aucune clé privée ne doit être générée dans un chat ou un environnement partagé.
 
 1. Sur un PC de confiance avec Node.js, générer la paire Tauri en dehors du dépôt :
 
@@ -60,11 +60,11 @@ Cette PR prépare le code et la chaîne de packaging, sans clé de production. T
 2. Choisir un mot de passe solide et conserver **la clé privée et son mot de passe dans une sauvegarde sécurisée hors du dépôt**. Ne jamais les partager par chat, courrier ou commit. La perte de la clé empêche de mettre à jour les clients qui lui font confiance.
 3. Copier exclusivement le contenu du fichier `ravel.key.pub` dans `src-tauri/tauri.conf.json`, champ `plugins.updater.pubkey`, via une PR.
 4. Dans [GitHub → Settings → Secrets and variables → Actions](https://github.com/Saurusius/ravel-launcher/settings/secrets/actions), créer les secrets de dépôt `TAURI_SIGNING_PRIVATE_KEY` (contenu de `ravel.key`) et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Seul le packaging d'un tag validé sur main les utilise.
-5. Publier une première version contenant la clé (installation initiale manuelle), puis tester une version supérieure avec une release de préversion. Le pipeline signe les quatre artefacts pris en charge et génère le manifeste statique `latest.json`. Il vérifie la présence des signatures liées à la version et crée un brouillon ; la publication reste volontaire.
+5. Publier une première version contenant la clé (installation initiale manuelle), puis tester une version supérieure avec une release de préversion. Le pipeline signe le setup NSIS Windows x64 et génère le manifeste statique `latest.json` avec la seule entrée `windows-x86_64`. Il vérifie la présence de la signature liée à la version et crée un brouillon ; la publication reste volontaire.
 
 ### Validation avant distribution
 
-- Tester une installation NSIS, une app macOS et une AppImage : mise à jour signée d'une version à la suivante, redémarrage, préservation des préférences.
+- Tester une installation NSIS Windows x64 : mise à jour signée d'une version à la suivante, redémarrage, préservation des préférences. Reporter la validation macOS et Linux à leur propre phase de distribution.
 - Vérifier les signatures absentes, modifiées, ou d'une ancienne version, le réseau interrompu, le refus utilisateur, et l'absence de mise à jour en partie ouverte ou masquée.
 - Vérifier que le portable n'exécute jamais le setup et que les builds PR ne demandent aucun secret.
 - Ne pas désactiver les protections système. La signature d'updater est distincte de la signature Windows Authenticode et de la notarisation Apple.

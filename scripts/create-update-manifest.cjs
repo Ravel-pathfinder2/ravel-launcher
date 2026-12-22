@@ -1,11 +1,9 @@
-// Generate the Tauri static manifest ONLY from the four signed release artifacts.
+// Generate the Tauri static manifest only from the signed Windows x64 NSIS release.
+// Unix packaging remains experimental; expand this allowlist only when those releases are supported.
 const fs = require('node:fs');
 const path = require('node:path');
 const PLATFORMS = Object.freeze({
   'windows-x86_64': 'windows-x64-setup.exe',
-  'darwin-aarch64': 'macos-arm64.app.tar.gz',
-  'darwin-x86_64': 'macos-x64.app.tar.gz',
-  'linux-x86_64': 'linux-x64.AppImage',
 });
 function createManifest(directory, version) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid release version');

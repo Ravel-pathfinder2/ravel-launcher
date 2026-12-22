@@ -57,7 +57,7 @@ test('native updater is version-bound and cannot interrupt any integrated sessio
   assert.doesNotMatch(read('src-tauri/capabilities/main.json'), /updater:/);
 });
 
-test('manifest uses only the four official platform assets and refuses missing or mismatched signatures', () => {
+test('manifest uses only the Windows x64 NSIS asset and refuses missing or mismatched signatures', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ravel-update-'));
   const version = '0.3.0-alpha.3';
   const fixture = v => Buffer.from('untrusted comment: fixture\nFAKE\ntrusted comment: timestamp:0\tfile:fixture\tversion:' + v + '\nFAKE').toString('base64');
@@ -70,9 +70,13 @@ test('manifest uses only the four official platform assets and refuses missing o
     }
     const manifest = createManifest(dir, version);
     assert.equal(manifest.version, version);
-    assert.deepEqual(Object.keys(manifest.platforms), Object.keys(PLATFORMS));
+    assert.deepEqual(Object.keys(PLATFORMS), ['windows-x86_64']);
+    assert.deepEqual(Object.keys(manifest.platforms), ['windows-x86_64']);
     assert.equal(manifest.platforms['windows-x86_64'].url, 'https://github.com/Saurusius/ravel-launcher/releases/download/v' + version + '/Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
-    fs.writeFileSync(path.join(dir, 'Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe.sig'), fixture('0.1.0'));
+    const asset = path.join(dir, 'Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
+    fs.unlinkSync(asset + '.sig');
+    assert.throws(() => createManifest(dir, version));
+    fs.writeFileSync(asset + '.sig', fixture('0.1.0'));
     assert.throws(() => createManifest(dir, version), /Missing matching version/);
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 });

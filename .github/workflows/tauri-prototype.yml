@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       upload_windows_artifact:
-        description: 'Conserver les packages Windows pendant 24 h (compatibilité)'
+        description: 'Conserver les packages Windows pendant 24 h'
         type: boolean
         default: false
       validate_unix:
@@ -16,6 +16,9 @@ on:
         default: false
   workflow_call:
     inputs:
+      upload_windows_artifact:
+        type: boolean
+        default: false
       upload_distribution:
         type: boolean
         default: false
@@ -108,7 +111,7 @@ jobs:
           }
           if ($files.Count -ne $expected -or $size -le 0 -or $size -gt 100MB) { throw 'Artifact size outside budget or missing package' }
       - uses: actions/upload-artifact@v4
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true) || (github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true)
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && (inputs.upload_distribution == true || inputs.upload_windows_artifact == true))
         with:
           name: Ravel-Launcher-Tauri-Windows-x64
           retention-days: 1
@@ -124,8 +127,8 @@ jobs:
 
   unix:
     # Windows-first : aucun runner Unix sur une PR ou un push de développement ordinaire.
-    # Les validations Unix sont explicites ; le workflow de distribution existant demande
-    # upload_distribution=true et conserve ainsi tous ses contrôles natifs.
+    # Les validations et paquets Unix restent des opérations expérimentales sur demande.
+    # Le workflow de release Windows utilise upload_windows_artifact seul.
     if: ${{ toJSON(github.event.repository.private) == 'false' && (inputs.upload_distribution == true || (github.event_name == 'workflow_dispatch' && inputs.validate_unix == true)) }}
     name: ${{ matrix.label }}
     strategy:
