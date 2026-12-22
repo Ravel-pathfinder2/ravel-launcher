@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod release_check;
+mod signed_update;
 mod discord_auth;
 mod presence;
 mod maintenance;
@@ -15,6 +16,21 @@ static VIEW_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Default)]
 struct CurrentView(Mutex<Option<(String, String, String, bool)>>, AtomicBool);
+
+// One native lease prevents opening/resetting an integrated session during installation.
+#[derive(Default)]
+struct UpdateGate(AtomicBool);
+struct UpdateLease<'a>(&'a AtomicBool);
+impl Drop for UpdateLease<'_> {
+    fn drop(&mut self) { self.0.store(false, Ordering::Release); }
+}
+impl UpdateGate {
+    fn acquire(&self) -> Result<UpdateLease<'_>, String> {
+        self.0.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| "Une opération de session ou de mise à jour est déjà en cours.")?;
+        Ok(UpdateLease(&self.0))
+    }
+}
 
 fn authorized(caller: &tauri::webview::Webview) -> Result<(), String> {
     if caller.label() != "main" {
@@ -96,9 +112,10 @@ fn resize_current(app: &AppHandle, current: &CurrentView) {
 #[tauri::command]
 async fn open_view(
     app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>,
-    url: String, kind: String,
+    url: String, kind: String, gate: State<'_, UpdateGate>,
 ) -> Result<(), String> {
     authorized(&caller)?;
+    let _lease = gate.acquire()?;
     let address = valid_url(&url, &kind)?;
     current.1.store(false, Ordering::Relaxed);
     let origin = address.origin();
@@ -272,9 +289,10 @@ fn install_game_accelerator(view: &tauri::webview::Webview, app: &AppHandle) {
 
 #[tauri::command]
 async fn clear_session(
-    app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, scope: String
+    app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, scope: String, gate: State<'_, UpdateGate>
 ) -> Result<(), String> {
     authorized(&caller)?;
+    let _lease = gate.acquire()?;
     if scope != "codex" && scope != "foundry" { return Err("Session invalide".into()); }
     // A temporary view uses precisely the same WebView2 profile as the selected service.
     close_current(&app, &current)?;
@@ -391,14 +409,28 @@ async fn fetch_maintenance(caller: tauri::webview::Webview, current: State<'_, C
 }
 
 #[tauri::command]
-async fn check_updates(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<Option<String>, String> {
+async fn check_updates(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<Option<signed_update::Offer>, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
         .as_ref().is_some_and(|(_, _, _, visible)| *visible);
     if playing {
         return Err("Revenez au launcher avant de vérifier les mises à jour.".into());
     }
-    release_check::check_for_update().await
+    match release_check::check_for_update().await? {
+        Some(version) => Ok(Some(signed_update::offer(&app, version).await)),
+        None => Ok(None),
+    }
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, gate: State<'_, UpdateGate>, version: String) -> Result<(), String> {
+    authorized(&caller)?;
+    let _lease = gate.acquire()?;
+    // A hidden Foundry view can still be in a live game. Do not close it.
+    if current.0.lock().map_err(|_| "État indisponible")?.is_some() {
+        return Err("Une session intégrée est encore ouverte, même si elle est masquée. Quittez la partie puis relancez le launcher avant la mise à jour.".into());
+    }
+    signed_update::install(&app, version).await
 }
 
 #[tauri::command]
@@ -410,11 +442,13 @@ fn presence_sync(caller: tauri::webview::Webview, state: State<'_, presence::Pre
 fn main() {
     tauri::Builder::default()
         .manage(CurrentView::default())
+        .manage(UpdateGate::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(discord_auth::DiscordState::default())
         .manage(presence::PresenceState::default())
         .invoke_handler(tauri::generate_handler![
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
-            clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates,
+            clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates, install_update,
             discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel,
             presence_sync, fetch_maintenance, fetch_official_theme
         ])

@@ -13,6 +13,8 @@ jobs:
     # No hosted runners for a private repository.
     if: ${{ toJSON(github.event.repository.private) == 'false' }}
     runs-on: ubuntu-latest
+    outputs:
+      sign_updates: ${{ steps.updater.outputs.enabled }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,14 +28,28 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then echo 'Tag must match package version'; exit 1; fi
           git merge-base --is-ancestor HEAD origin/main || { echo 'Tag must point to a commit on main'; exit 1; }
+      - name: Determine signing configuration
+        id: updater
+        shell: bash
+        run: |
+          set -euo pipefail
+          enabled=false
+          if [[ "$GITHUB_REF" == refs/tags/v* ]] && node -e "if (!require('./src-tauri/tauri.conf.json').plugins.updater.pubkey.trim()) process.exit(1)"; then
+            enabled=true
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
   package:
     needs: validate
     uses: ./.github/workflows/tauri-prototype.yml
     with:
       upload_distribution: true
+      sign_updates: ${{ needs.validate.outputs.sign_updates == 'true' }}
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
   release:
     if: ${{ toJSON(github.event.repository.private) == 'false' && startsWith(github.ref, 'refs/tags/v') }}
-    needs: package
+    needs: [validate, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -50,6 +66,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
+          RAVEL_SIGN_UPDATES: ${{ needs.validate.outputs.sign_updates }}
         shell: bash
         run: |
           set -euo pipefail
@@ -64,6 +81,9 @@ jobs:
             "$prefix-macos-x64.dmg"
             "$prefix-linux-x64.AppImage"
           )
+          if [[ "$RAVEL_SIGN_UPDATES" = true ]]; then
+            packages+=("$prefix-macos-arm64.app.tar.gz" "$prefix-macos-x64.app.tar.gz")
+          fi
           assets=()
           for package in "${packages[@]}"; do
             test -s "release/$package"
@@ -71,6 +91,13 @@ jobs:
             (cd release && sha256sum -c --strict "$package.sha256")
             assets+=("release/$package" "release/$package.sha256")
           done
+          if [[ "$RAVEL_SIGN_UPDATES" = true ]]; then
+            node scripts/create-update-manifest.cjs release
+            for update in "$prefix-windows-x64-setup.exe" "$prefix-macos-arm64.app.tar.gz" "$prefix-macos-x64.app.tar.gz" "$prefix-linux-x64.AppImage"; do
+              assets+=("release/$update.sig")
+            done
+            assets+=("release/latest.json")
+          fi
           test "$(find release -maxdepth 1 -type f | wc -l)" -eq "${#assets[@]}"
           args=(--repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Ravel Launcher $RELEASE_TAG")
           if [[ "$version" == *-* ]]; then args+=(--prerelease --latest=false); fi

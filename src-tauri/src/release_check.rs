@@ -1,4 +1,4 @@
-//! Manual metadata-only lookup of official, published Ravel Launcher releases.
+//! Metadata-only lookup of official, published Ravel Launcher releases.
 use semver::Version;
 use serde::Deserialize;
 

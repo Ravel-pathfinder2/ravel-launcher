@@ -1,4 +1,5 @@
 import {invoke} from '@tauri-apps/api/core';
+import type {UpdateOffer} from './UpdatePanel';
 import type {DiscordProfile} from './DiscordAccount';
 import type {PresenceActivity, PresenceStatus} from './presenceModel';
 Object.assign(window,{
@@ -11,7 +12,8 @@ Object.assign(window,{
   discordLogout:()=>invoke<{revoked:boolean}>('discord_logout'),
   discordCancel:()=>invoke<void>('discord_cancel'),
   serverAvailability:(url:string)=>invoke<'responding'|'http-error'|'unreachable'>('server_availability',{url}),
-  checkUpdates:()=>invoke<string|null>('check_updates'),
+  checkUpdates:()=>invoke<UpdateOffer|null>('check_updates'),
+  installUpdate:(version:string)=>invoke<void>('install_update',{version}),
   openServer:(url:string)=>invoke<void>('open_view',{url,kind:'foundry'}),
   openResource:(url:string)=>invoke<void>('open_resource',{url}),
   openCodex:(url:string)=>invoke<void>('open_view',{url,kind:'codex'}),
