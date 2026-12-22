@@ -20,6 +20,12 @@ Le launcher privilégie les fonctionnalités utiles à l'accès au jeu, la lég�
 
 Le launcher **ne remplace ni le Codex ni Foundry**. Il ne gère pas les personnages, les quêtes, le calendrier, le lore ou les permissions. Il est développé dans son propre dépôt ; aucune modification de CODEXV1 ou de Foundry n'est nécessaire.
 
+## Périmètre de la première version stable (V1.0)
+
+**Windows x64 uniquement.** La première version stable privilégie la fiabilité du launcher, de l'authentification Discord et des intégrations Codex/Foundry sur Windows. macOS (Intel et Apple Silicon) et Linux restent des cibles expérimentales : leur stabilisation et leur distribution officielle sont reportées après la V1.0.
+
+Le socle multiplateforme Tauri 2 / Rust / React / TypeScript est conservé. Pas de changement de technologie, aucun frais supplémentaire et aucune modification de CODEXV1. Les builds multiplateformes actuels sont des travaux préparatoires, pas une promesse de support pour la V1.0. Voir le [guide des releases](docs/releases.md).
+
 ## Fonctionnalités actuelles
 
 ### Jouer
@@ -123,12 +129,13 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
 | **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
 | **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale ; annonces de maintenance intégrées, validation réelle à poursuivre |
-| **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
+| **1.0.0** | Première distribution stable publique, Windows x64 uniquement ; validation fonctionnelle et sécurité | À faire |
+| **Après la V1.0** | Stabiliser et distribuer macOS (Intel et Apple Silicon) et Linux, après validation native | Reporté |
 
 ### Priorités avant la V1.0
 
 1. Mettre en place les mises à jour automatiques signées et le redémarrage contrôlé, sans infrastructure payante.
-2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows, macOS (Intel et Apple Silicon) et Linux.
+2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows x64 ; préparer une distribution stable Windows seule, indépendante des builds Unix.
 3. Vérifier le plein écran F11, la barre immersive, la reprise de la table, les glisser-déposer et les erreurs réseau en conditions réelles.
 4. Effectuer une revue de sécurité, corriger les anomalies bloquantes et publier la première version stable après validation.
 

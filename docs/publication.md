@@ -23,6 +23,10 @@ Le nouveau dépôt est public depuis le 21 décembre 2026 ; le dépôt d'archive
 
 ## Distribution
 
+La première version stable (V1.0) cible exclusivement Windows x64. La distribution officielle macOS et Linux est reportée après la V1.0 sans abandonner le socle multiplateforme.
+
+- [ ] Avant la V1.0, adapter le pipeline de release et les vérifications requises pour que les builds Unix expérimentaux ne bloquent pas la distribution Windows ; conserver la validation complète de Windows.
+- [ ] Contrôler que le brouillon V1.0 contient uniquement les paquets Windows et leurs métadonnées/empreintes nécessaires, puis le publier manuellement après validation réelle de Discord, Codex, Foundry et des mises à jour signées.
 - [ ] Valider le build, tester réellement Windows et fusionner `dev` vers `main` via PR.
 - [x] Passage en public confirmé par le mainteneur ; ancien dépôt vérifié privé.
 - [ ] Vérifier les règles de protection après ouverture. Ne publier qu'une release construite depuis le commit exact de distribution.
