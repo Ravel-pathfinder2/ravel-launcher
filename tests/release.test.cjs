@@ -141,7 +141,7 @@ test('Windows is always validated in development; Unix runners require explicit 
  assert.match(windows,/run: cargo test --release --manifest-path src-tauri\/Cargo.toml --target x86_64-pc-windows-msvc/);
  assert.match(windows,/run: \.\/scripts\/build-installer-win\.ps1/);
  assert.match(y,/workflow_call:\s+inputs:\s+upload_windows_artifact:\s+type: boolean\s+default: false/);
- assert.match(windows,/if: \(github\.event_name == 'push' && github\.ref == 'refs\/heads\/dev'\) \|\| inputs\.upload_distribution == true \|\| inputs\.upload_windows_artifact == true/);
+ assert.match(windows,/if: \(github\.event_name == 'push' && github\.ref == 'refs\/heads\/dev'\) \|\| \(\(github\.event_name == 'workflow_dispatch' \|\| \(github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\)\)\) && \(inputs\.upload_distribution == true \|\| inputs\.upload_windows_artifact == true\)\)/);
  assert.match(y,/validate_unix:\s+description: [^\n]+\s+type: boolean\s+default: false/);
  assert.match(unix,/if: \$\{\{ toJSON\(github\.event\.repository\.private\) == 'false' && \(inputs\.upload_distribution == true \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.validate_unix == true\)\) \}\}[\s\S]*?strategy:/);
  assert.doesNotMatch(y,/continue-on-error/);
