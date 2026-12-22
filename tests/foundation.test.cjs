@@ -59,5 +59,6 @@ test('PR native builds never create paid-storage artifacts; manual upload is opt
  const dev="(github.event_name == 'push' && github.ref == 'refs/heads/dev')";
  const release="((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true)";
  const windows="(github.event_name == 'workflow_dispatch' && inputs.upload_windows_artifact == true)";
- assert.deepEqual(guards,[dev+' || '+release+' || '+windows,dev+' || '+release]);
+ // Cross-compiled ARM64 PR jobs must never upload a package.
+ assert.deepEqual(guards,[dev+' || '+release+' || '+windows,"matrix.mode == 'native' && ("+dev+' || '+release+')']);
 });
