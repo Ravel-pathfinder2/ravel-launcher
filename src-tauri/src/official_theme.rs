@@ -148,8 +148,9 @@ mod tests {
     #[test]
     fn bundled_copy_is_valid_and_rejects_malformed_or_oversized_text() {
         let copy = parse_copy(include_bytes!("../../public/ravel-theme.json")).unwrap();
-        assert_eq!(copy.title, "Votre aventure\ncontinue.");
-        assert_eq!(copy.subtitle, "Le Codex raconte le monde.\nLe launcher vous y emmène.");
+        // The published file is editable by admins: test the limits, not fixed words.
+        assert!(valid_copy_text(&copy.title, 60));
+        assert!(valid_copy_text(&copy.subtitle, 160));
         for bad in [
             br#"{"title":" ","subtitle":"Texte"}"#.as_slice(),
             br#"{"title":"Titre","subtitle":12}"#.as_slice(),

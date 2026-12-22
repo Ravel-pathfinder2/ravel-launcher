@@ -4,6 +4,7 @@ mod discord_auth;
 mod presence;
 mod maintenance;
 mod official_theme;
+mod theme_media;
 
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
@@ -141,10 +142,16 @@ async fn open_view(
 }
 
 #[tauri::command]
-fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<(), String> {
+fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>, terminate: Option<bool>) -> Result<bool, String> {
     authorized(&caller)?;
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
-    if let Some((label, kind, url, true)) = previous {
+    if terminate.unwrap_or(false) {
+        // Only an explicit user action closes a retained Foundry session.
+        if previous.as_ref().is_some_and(|(_, kind, _, visible)| kind != "foundry" || *visible) {
+            return Err("Seule une table Foundry masquée peut être fermée depuis le launcher.".into());
+        }
+        close_current(&app, &current)?;
+    } else if let Some((label, kind, url, true)) = previous {
         if kind == "foundry" {
             if let Some(view) = app.get_webview(&label) {
                 view.hide().map_err(|e| e.to_string())?;
@@ -164,7 +171,9 @@ fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_
     }
     restore_launcher_bounds(&app)?;
     caller.set_focus().map_err(|e| e.to_string())?;
-    Ok(())
+    let retained = current.0.lock().map_err(|_| "État indisponible")?
+        .as_ref().is_some_and(|(_, kind, _, _)| kind == "foundry");
+    Ok(retained)
 }
 
 fn active(app: &AppHandle, current: &CurrentView) -> Result<tauri::webview::Webview, String> {
@@ -382,6 +391,25 @@ async fn fetch_official_theme(caller: tauri::webview::Webview, current: State<'_
 }
 
 #[tauri::command]
+async fn fetch_theme_media_manifest(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<theme_media::MediaManifest, String> {
+    authorized(&caller)?;
+    if current.0.lock().map_err(|_| "État indisponible")?.is_some() {
+        return Err("Médias du launcher suspendus pendant une session intégrée.".into());
+    }
+    theme_media::manifest().await
+}
+
+#[tauri::command]
+async fn fetch_theme_media(caller: tauri::webview::Webview, current: State<'_, CurrentView>, kind: String, revision: String) -> Result<tauri::ipc::Response, String> {
+    authorized(&caller)?;
+    if current.0.lock().map_err(|_| "État indisponible")?.is_some() {
+        return Err("Médias du launcher suspendus pendant une session intégrée.".into());
+    }
+    let bytes = theme_media::fetch(&kind, &revision).await?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+#[tauri::command]
 async fn fetch_maintenance(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<String, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
@@ -416,7 +444,7 @@ fn main() {
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
             clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates,
             discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel,
-            presence_sync, fetch_maintenance, fetch_official_theme
+            presence_sync, fetch_maintenance, fetch_official_theme, fetch_theme_media_manifest, fetch_theme_media
         ])
         .on_window_event(|window, event| {
             if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
