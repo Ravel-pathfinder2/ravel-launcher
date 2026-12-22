@@ -30,7 +30,7 @@ Object.assign(window,{
 Object.assign(window,{
  ravelMedia:{
   fetchManifest:()=>invoke<import('./mediaModel').MediaManifest>('fetch_theme_media_manifest'),
-  fetchAsset:(kind:import('./mediaModel').MediaKind,revision:string)=>invoke<ArrayBuffer>('fetch_theme_media',{kind,revision}),
+  fetchAsset:(kind:import('./mediaModel').MediaKind,revision:string)=>invoke<ArrayBuffer|number[]>('fetch_theme_media',{kind,revision}),
   closeSession:(terminate=false)=>invoke<boolean>('close_view',{terminate})
  }
 });

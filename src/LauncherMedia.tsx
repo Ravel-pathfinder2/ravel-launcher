@@ -46,7 +46,7 @@ async function deleteAsset(kind:MediaKind){
  const db=await openCache();if(!db)return;
  try{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(kind)}catch{}finally{db.close()}
 }
-type FetchMedia=(kind:MediaKind,revision:string)=>Promise<ArrayBuffer>;
+type FetchMedia=(kind:MediaKind,revision:string)=>Promise<ArrayBuffer|number[]>;
 function useMediaAsset(kind:MediaKind,revision:string|null,enabled:boolean,fetchMedia:FetchMedia){
  const [asset,setAsset]=React.useState<{revision:string;url:string}|null>(null);
  const [failed,setFailed]=React.useState(false);

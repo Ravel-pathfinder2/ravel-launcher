@@ -30,7 +30,7 @@ declare global {
  interface Window {
   ravelMedia:{
    fetchManifest:()=>Promise<MediaManifest>;
-   fetchAsset:(kind:MediaKind,revision:string)=>Promise<ArrayBuffer>;
+   fetchAsset:(kind:MediaKind,revision:string)=>Promise<ArrayBuffer|number[]>;
    closeSession:(terminate?:boolean)=>Promise<boolean>;
   }
  }
