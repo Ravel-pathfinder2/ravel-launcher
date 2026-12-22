@@ -1,4 +1,4 @@
-name: Ravel Launcher — cross-platform Release
+name: Ravel Launcher — Windows Release
 on:
   workflow_dispatch:
   push:
@@ -34,15 +34,22 @@ jobs:
         run: |
           set -euo pipefail
           enabled=false
-          if [[ "$GITHUB_REF" == refs/tags/v* ]] && node -e "if (!require('./src-tauri/tauri.conf.json').plugins.updater.pubkey.trim()) process.exit(1)"; then
-            enabled=true
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="$(node -p "require('./package.json').version")"
+            if node -e "if (!require('./src-tauri/tauri.conf.json').plugins.updater.pubkey.trim()) process.exit(1)"; then
+              enabled=true
+            elif [[ "$version" != *-* ]]; then
+              echo 'Stable Windows release requires a configured updater public key'
+              exit 1
+            fi
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
   package:
     needs: validate
     uses: ./.github/workflows/tauri-prototype.yml
     with:
-      upload_distribution: true
+      upload_windows_artifact: true
+      upload_distribution: false
       sign_updates: ${{ needs.validate.outputs.sign_updates == 'true' }}
     secrets:
       TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -59,8 +66,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: Ravel-Launcher-Tauri-*
-          merge-multiple: true
+          name: Ravel-Launcher-Tauri-Windows-x64
           path: release
       - name: Verify release files and create draft
         env:
@@ -77,13 +83,7 @@ jobs:
             "$prefix-windows-x64.exe"
             "$prefix-windows-x64-setup.exe"
             "$prefix-windows-x64.zip"
-            "$prefix-macos-arm64.dmg"
-            "$prefix-macos-x64.dmg"
-            "$prefix-linux-x64.AppImage"
           )
-          if [[ "$RAVEL_SIGN_UPDATES" = true ]]; then
-            packages+=("$prefix-macos-arm64.app.tar.gz" "$prefix-macos-x64.app.tar.gz")
-          fi
           assets=()
           for package in "${packages[@]}"; do
             test -s "release/$package"
@@ -93,10 +93,7 @@ jobs:
           done
           if [[ "$RAVEL_SIGN_UPDATES" = true ]]; then
             node scripts/create-update-manifest.cjs release
-            for update in "$prefix-windows-x64-setup.exe" "$prefix-macos-arm64.app.tar.gz" "$prefix-macos-x64.app.tar.gz" "$prefix-linux-x64.AppImage"; do
-              assets+=("release/$update.sig")
-            done
-            assets+=("release/latest.json")
+            assets+=("release/$prefix-windows-x64-setup.exe.sig" "release/latest.json")
           fi
           test "$(find release -maxdepth 1 -type f | wc -l)" -eq "${#assets[@]}"
           args=(--repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "Ravel Launcher $RELEASE_TAG")

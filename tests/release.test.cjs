@@ -26,15 +26,20 @@ test('release drafts use verified matching tags and checksums, never upload over
  assert.match(y,/git merge-base --is-ancestor HEAD origin\/main/);
  assert.match(y,/Tag must point to a commit on main/);
  assert.match(y,/uses: \.\/\.github\/workflows\/tauri-prototype\.yml/);
- assert.match(y,/upload_distribution: true/);
+ assert.match(y,/upload_windows_artifact: true/);
+ assert.match(y,/upload_distribution: false/);
+ assert.match(y,/name: Ravel-Launcher-Tauri-Windows-x64/);
+ assert.doesNotMatch(y,/pattern: Ravel-Launcher-Tauri-/);
  assert.match(y,/sha256sum -c --strict/);
  assert.match(y,/--verify-tag --draft/);
  assert.match(y,/--prerelease --latest=false/);
  assert.match(y,/gh release create/);
  assert.doesNotMatch(y,/gh release (?:upload|delete|edit)|--clobber/);
- for(const suffix of ['windows-x64.exe','windows-x64-setup.exe','windows-x64.zip','macos-arm64.dmg','macos-x64.dmg','linux-x64.AppImage']){
+ for(const suffix of ['windows-x64.exe','windows-x64-setup.exe','windows-x64.zip']){
   assert.ok(y.includes('"$prefix-'+suffix+'"'));
  }
+ assert.doesNotMatch(y,/macos-|linux-|\.app\.tar\.gz/);
+ assert.match(y,/find release -maxdepth 1 -type f \| wc -l/);
 });
 
 test('NSIS config is opt-in and keeps unsigned updates disabled',()=>{
@@ -119,9 +124,10 @@ test('optional Unix validation cross-compiles ARM64 without weakening the native
  assert.match(y,/Build native DMG or AppImage\s+if: matrix.mode == 'native'/);
  assert.match(y,/uses: actions\/upload-artifact@v4\s+if: matrix.mode == 'native'/);
  assert.doesNotMatch(y,/continue-on-error|\|\| true/);
- assert.match(release,/upload_distribution: true/);
+ assert.match(release,/upload_windows_artifact: true/);
+ assert.match(release,/upload_distribution: false/);
  assert.match(release,/needs: \[validate, package\]/);
- assert.ok(release.includes('"$prefix-macos-arm64.dmg"'));
+ assert.doesNotMatch(release,/macos-arm64\.dmg/);
 });
 
 test('Windows is always validated in development; Unix runners require explicit opt-in',()=>{
@@ -134,6 +140,8 @@ test('Windows is always validated in development; Unix runners require explicit 
  assert.match(windows,/run: npm run tauri:ui/);
  assert.match(windows,/run: cargo test --release --manifest-path src-tauri\/Cargo.toml --target x86_64-pc-windows-msvc/);
  assert.match(windows,/run: \.\/scripts\/build-installer-win\.ps1/);
+ assert.match(y,/workflow_call:\s+inputs:\s+upload_windows_artifact:\s+type: boolean\s+default: false/);
+ assert.match(windows,/if: \(github\.event_name == 'push' && github\.ref == 'refs\/heads\/dev'\) \|\| inputs\.upload_distribution == true \|\| inputs\.upload_windows_artifact == true/);
  assert.match(y,/validate_unix:\s+description: [^\n]+\s+type: boolean\s+default: false/);
  assert.match(unix,/if: \$\{\{ toJSON\(github\.event\.repository\.private\) == 'false' && \(inputs\.upload_distribution == true \|\| \(github\.event_name == 'workflow_dispatch' && inputs\.validate_unix == true\)\) \}\}[\s\S]*?strategy:/);
  assert.doesNotMatch(y,/continue-on-error/);
@@ -145,6 +153,8 @@ test('signed updater artifacts are generated only by the validated tag packaging
  assert.match(release,/sign_updates: \$\{\{ needs\.validate\.outputs\.sign_updates == 'true' \}\}/);
  assert.match(release,/node scripts\/create-update-manifest\.cjs release/);
  assert.match(release,/release\/latest\.json/);
+ assert.match(release,/elif \[\[ "\$version" != \*-\* \]\]; then\s+echo 'Stable Windows release requires a configured updater public key'\s+exit 1/);
+ assert.match(release,/release\/\$prefix-windows-x64-setup\.exe\.sig/);
  assert.match(native,/inputs\.sign_updates == true && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
  assert.equal(JSON.parse(read('src-tauri/tauri.updater.conf.json')).bundle.createUpdaterArtifacts,true);
 });
