@@ -32,7 +32,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE4OUI4MDYyMzA1NTIyQkQKUldTOUlsVXdZb0NicU5IZkdyNDFiejgxNmtwZlNGM3VnN0FqbW0rT01tc2lqa1k3cHNxejBrNjYK",
       "endpoints": [],
       "requireSignedVersion": true,
       "windows": {
