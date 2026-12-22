@@ -86,17 +86,22 @@ aside{overflow-y:auto}@media(max-height:700px){.nav-label{margin-top:24px}nav bu
 .motion-note{display:block;color:var(--codex-muted);font-size:12px;margin-top:5px}
 
 /* Brief, skippable logo reveal using the current official Ravel emblem. */
-button.startup-reveal{position:fixed;inset:0;width:100%;height:100%;z-index:999;display:grid;place-items:center;overflow:hidden;border:0;border-radius:0;padding:0;background:radial-gradient(ellipse at 50% 46%,#351418 0,#170e10 27%,#0e0f0f 65%);cursor:pointer;animation:startup-reveal 1550ms ease both}
+button.startup-reveal{position:fixed;inset:0;width:100%;height:100%;z-index:999;display:grid;place-items:center;overflow:hidden;border:0;border-radius:0;padding:0;background:radial-gradient(ellipse at 50% 46%,#351418 0,#170e10 27%,#0e0f0f 65%);cursor:pointer;animation:startup-reveal 3000ms ease both}
 button.startup-reveal:focus-visible{outline:none}.startup-skip{position:absolute;bottom:25px;right:28px;padding:8px 11px;color:var(--codex-muted);font:12px system-ui,sans-serif;border:1px solid transparent;border-radius:4px}button.startup-reveal:focus-visible .startup-skip{border-color:var(--codex-accent);color:#e4dfd5}
-.startup-content{display:grid;justify-items:center;gap:20px;animation:startup-logo 1200ms cubic-bezier(.16,.6,.35,1) both}
+.startup-content{display:grid;justify-items:center;gap:20px;animation:startup-logo 1800ms cubic-bezier(.16,.6,.35,1) both}
 .startup-emblem{display:grid;place-items:center;position:relative;width:min(196px,38vw);aspect-ratio:1;filter:drop-shadow(0 0 32px #900b1355)}
 .startup-emblem img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.startup-emblem img:not([hidden])+span{visibility:hidden}.startup-emblem>span{font:bold 39px Georgia,serif;letter-spacing:5px;color:#d9b685}
-.startup-wordmark{display:grid;gap:7px;letter-spacing:8px;font:26px Georgia,serif;color:#e1c49b;animation:startup-wordmark 1000ms ease both}
+.startup-wordmark{display:grid;gap:7px;letter-spacing:8px;font:26px Georgia,serif;color:#e1c49b;animation:startup-wordmark 1600ms ease 450ms both}
 .startup-wordmark small{font:10px system-ui,sans-serif;letter-spacing:6px;color:#c6c2b9}
-@keyframes startup-reveal{0%,76%{opacity:1}100%{opacity:0}}
-@keyframes startup-logo{0%{opacity:0;transform:scale(.88) translateY(8px)}66%,100%{opacity:1;transform:scale(1) translateY(0)}}
-@keyframes startup-wordmark{0%,30%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.page-enter,.startup-reveal,.startup-content,.startup-wordmark,.hero-embers>span{animation:none!important}.hero-embers{display:none}}
+@keyframes startup-reveal{0%,86%{opacity:1}100%{opacity:0}}
+@keyframes startup-logo{0%{opacity:0;transform:scale(.72) translateY(14px);filter:blur(8px)}35%{opacity:1;filter:blur(0)}75%,100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes startup-wordmark{0%,18%{opacity:0;transform:translateY(8px);letter-spacing:13px}100%{opacity:1;transform:translateY(0);letter-spacing:8px}}
+.startup-emblem:before,.startup-emblem:after{content:'';position:absolute;inset:-14%;border:1px solid #ba8c693d;border-radius:50%;pointer-events:none;animation:startup-ring 2400ms cubic-bezier(.12,.6,.4,1) both}
+.startup-emblem:after{inset:-23%;border-color:#900b1344;border-top-color:#e1c49b;animation:startup-ring 2350ms 100ms ease-out both;z-index:-1}
+@keyframes startup-ring{0%{opacity:0;transform:scale(.55) rotate(-35deg)}28%{opacity:.9}76%,100%{opacity:.45;transform:scale(1) rotate(25deg)}}
+button.startup-reveal:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#900b133f,transparent 58%);pointer-events:none;animation:startup-glow 2600ms ease both}
+@keyframes startup-glow{0%,100%{opacity:.2}55%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.page-enter,.startup-reveal,.startup-content,.startup-wordmark,.startup-emblem:before,.startup-emblem:after,button.startup-reveal:before,.hero-embers>span{animation:none!important}.hero-embers{display:none}}
 /* Keep the additional status navigation item reachable in a short desktop window. */
 @media(max-height:700px){aside{padding-block:15px}.brand-logo{height:66px}.nav-label{margin-top:17px}nav{gap:3px}nav button{padding-block:8px}}
 

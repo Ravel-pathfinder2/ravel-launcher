@@ -40,26 +40,33 @@ Le script construit le frontend, puis le setup, l’EXE portable et le ZIP à pa
 
 La CI de développement compile aussi le setup sans téléverser les binaires sur les PR. Le pipeline de release crée un brouillon seulement après les tests et la compilation ; le mainteneur décide de la publication après cette checklist. Aucun runner hébergé n'est utilisé tant que le dépôt est privé. Les six fichiers Windows temporaires (trois formats et leurs empreintes) sont limités ensemble à 100 Mio pour 24 h. Les signatures updater et Authenticode restent distinctes.
 
-## Vérification manuelle des nouvelles versions
+## Recherche et mise à jour de l’application
 
-Le panneau Paramètres → Mises à jour effectue une vérification volontaire des métadonnées des 30 publications récentes du dépôt public GitHub. Le numéro installé provient du manifeste Rust ; la sélection utilise SemVer et ignore brouillons, tags non conformes, versions non publiées, rétrogradations et préversions pour un client stable. Les demandes réseau sont limitées en durée et en taille, sans redirection ni jeton embarqué. En cas d'erreur réseau ou HTTP, le launcher indique que la vérification est indisponible plutôt que de prétendre être à jour.
+Au démarrage du portail puis toutes les six heures lorsque le portail est visible, le launcher vérifie les 30 publications récentes de GitHub. Une recherche manuelle reste disponible. La sélection SemVer ignore les brouillons, les rétrogradations et les préversions pour un client stable. Aucun téléchargement de binaire n'est lancé en arrière-plan.
 
-Cette étape ne télécharge aucun installateur, n'accepte aucune URL retournée par GitHub et ne valide pas de signature. Le bouton de consultation ouvre uniquement la page officielle des releases. Le contrôle automatique, le manifeste signé, la signature et l'installation restent à réaliser.
+L'installation est proposée seulement si un manifeste et une clé publique existent et que le format installé est reconnu : Windows NSIS x64, macOS app Apple Silicon/Intel, Linux AppImage x64. L'EXE et le ZIP portables Windows restent manuels. Les signatures Tauri doivent être valides et liées à la version annoncée. Le client ne reçoit ni secret ni URL d'installation arbitraire. Le joueur confirme l'installation et le redémarrage. Si une session intégrée existe encore (y compris Foundry masqué), terminer la partie, fermer puis rouvrir le launcher avant d'installer.
 
-## Étape suivante : mises à jour signées
+## Activation par le mainteneur (une seule fois)
 
-Utiliser le plugin updater Tauri 2 avec un manifeste statique hébergé dans GitHub Releases publiques (HTTPS). Aucun serveur dédié, jeton GitHub embarqué, exécutable de mise à jour maison ou vérification de signature désactivée.
+Cette PR prépare le code et la chaîne de packaging, sans clé de production. Tant que `plugins.updater.pubkey` est vide, seul le téléchargement manuel est possible. Aucune clé privée ne doit être générée dans un chat ou un environnement partagé.
 
-**Préparation uniquement :** la clé publique n'est pas encore configurée et `createUpdaterArtifacts` reste désactivé. Ne jamais générer de clé de production dans un chat, dans un commit ou dans un environnement partagé. Le mainteneur génère et sauvegarde la clé privée et son mot de passe hors du dépôt ; seule la clé publique sera intégrée au client. Les secrets CI ne seront ajoutés qu'après accord et audit.
+1. Sur un PC de confiance avec Node.js, générer la paire Tauri en dehors du dépôt :
 
-Exigences avant activation :
-- Mettre en place une signature updater vérifiée par le plugin, distincte de la signature Windows Authenticode.
-- Manifeste avec version SemVer, notes, date, architecture et URL HTTPS de l'asset signé ; refuser toute signature absente ou invalide.
-- Séparer canal stable et canal alpha ; ne jamais servir une alpha à un client stable sans choix explicite. Une release draft n'est pas un canal.
-- Vérification volontaire depuis le launcher hors partie ; aucune interruption, téléchargement et redémarrage uniquement après confirmation.
-- Vérifier les erreurs réseau, signatures invalides, versions déjà à jour, perte de connexion et refus utilisateur ; rester utilisable hors réseau.
-- Ne pas déclencher l'updater sur ZIP portable tant que son comportement n'a pas été validé. Ne pas livrer de binaire auto-mis-à-jour tant que la chaîne de confiance n'est pas opérationnelle.
+   ```powershell
+   New-Item -ItemType Directory -Force "$env:USERPROFILE\.tauri"
+   npm exec --yes --package=@tauri-apps/cli@2.13.1 -- tauri signer generate -w "$env:USERPROFILE\.tauri\ravel.key"
+   ```
 
-Références : [installateur Windows Tauri](https://v2.tauri.app/distribute/windows-installer/), [configuration Tauri](https://v2.tauri.app/reference/config/), [updater Tauri](https://v2.tauri.app/plugin/updater/).
+2. Choisir un mot de passe solide et conserver **la clé privée et son mot de passe dans une sauvegarde sécurisée hors du dépôt**. Ne jamais les partager par chat, courrier ou commit. La perte de la clé empêche de mettre à jour les clients qui lui font confiance.
+3. Copier exclusivement le contenu du fichier `ravel.key.pub` dans `src-tauri/tauri.conf.json`, champ `plugins.updater.pubkey`, via une PR.
+4. Dans [GitHub → Settings → Secrets and variables → Actions](https://github.com/Saurusius/ravel-launcher/settings/secrets/actions), créer les secrets de dépôt `TAURI_SIGNING_PRIVATE_KEY` (contenu de `ravel.key`) et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Seul le packaging d'un tag validé sur main les utilise.
+5. Publier une première version contenant la clé (installation initiale manuelle), puis tester une version supérieure avec une release de préversion. Le pipeline signe les quatre artefacts pris en charge et génère le manifeste statique `latest.json`. Il vérifie la présence des signatures liées à la version et crée un brouillon ; la publication reste volontaire.
 
+### Validation avant distribution
 
+- Tester une installation NSIS, une app macOS et une AppImage : mise à jour signée d'une version à la suivante, redémarrage, préservation des préférences.
+- Vérifier les signatures absentes, modifiées, ou d'une ancienne version, le réseau interrompu, le refus utilisateur, et l'absence de mise à jour en partie ouverte ou masquée.
+- Vérifier que le portable n'exécute jamais le setup et que les builds PR ne demandent aucun secret.
+- Ne pas désactiver les protections système. La signature d'updater est distincte de la signature Windows Authenticode et de la notarisation Apple.
+
+Références : [installateur Windows Tauri](https://v2.tauri.app/distribute/windows-installer/), [updater Tauri](https://v2.tauri.app/plugin/updater/).

@@ -82,12 +82,12 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 - Blason officiel animé au lancement, écran d'apparition d'environ 1,55 s skippable.
 - Deux thèmes : **Ravel officiel** (fond et texte administrés depuis le dépôt, actualisés automatiquement avec secours local) et **Personnalisé** (image locale du joueur et motto par défaut). La palette Ravel reste identique. [Guide d'administration du fond](docs/launcher-themes.md).
 - Braises discrètes, transitions de navigation de 210 ms, lueur au survol du bouton Jouer.
-- Animations désactivables ; réduction des animations du système respectée.
+- Intro du logo d’environ trois secondes, skippable ; animations désactivables et réduction des animations du système respectée. Fond MP4 officiel facultatif, musique MP3 avec volume et interrupteur, coupure automatique pendant les sessions intégrées, même si une table Foundry est masquée. Les médias sont administrés depuis le dépôt, sans infrastructure supplémentaire.
 - Aucun effet décoratif dans la vue distante de Foundry ou du Codex.
 
 ### Ravel Connected et confidentialité
 
-- Premier lancement : connexion Discord proposée, puis parcours d'accès au Codex, avec mode invité explicite. L'identité Discord native utilise OAuth2 PKCE dans le navigateur, sans secret embarqué. Le Codex conserve son propre flux d'authentification, sa session et ses droits : une connexion Discord au launcher ne vaut pas connexion au Codex. Aucun transfert de session Codex ni contournement des permissions. Le parcours natif reste à valider sur les trois plateformes avant distribution.
+- Premier lancement : connexion Discord proposée, puis parcours d'accès au Codex, avec mode invité explicite. L'identité Discord native utilise OAuth2 PKCE dans le navigateur, sans secret embarqué. Le Codex conserve son propre flux d'authentification, sa session et ses droits : une connexion Discord au launcher ne vaut pas connexion au Codex. Aucun transfert de session Codex ni contournement des permissions. Le parcours natif reste à valider sous Windows x64 avant la V1.0, puis sur macOS et Linux avant leur distribution.
 - Présence Discord facultative, désactivée par défaut : trois états génériques (launcher, Codex intégré ou table virtuelle ouverte) via le client Discord de bureau. Aucun nom de serveur, personnage, URL ni identifiant de compte transmis par le launcher. [Documentation Ravel Social](docs/ravel-social.md).
 - Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
@@ -99,7 +99,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare des téléchargements natifs : Windows x64 (EXE portable à lancer directement, installateur NSIS et ZIP facultatifs), macOS (DMG Apple Silicon et Intel) et Linux x64 (AppImage). Chaque fichier dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur les systèmes concernés avant publication. WebView2 Runtime est requis sous Windows ; macOS peut bloquer les binaires non signés/non notariés, et Linux dépend de la compatibilité système et de FUSE. Les mises à jour automatiques restent désactivées.
+Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare des téléchargements natifs : Windows x64 (EXE portable à lancer directement, installateur NSIS et ZIP facultatifs), macOS (DMG Apple Silicon et Intel) et Linux x64 (AppImage). Chaque fichier dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur les systèmes concernés avant publication. WebView2 Runtime est requis sous Windows ; macOS peut bloquer les binaires non signés/non notariés, et Linux dépend de la compatibilité système et de FUSE. La recherche automatique est intégrée ; l’installation signée nécessite encore la configuration d’une clé de production et une validation sur chaque système.
 
 Le dépôt de publication est public. À ce jour, aucune release GitHub n'est publiée dans ce dépôt ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
@@ -112,10 +112,10 @@ Les versions sont distribuées uniquement après validation d'un commit et publi
 
 ### Vérification des mises à jour
 
-Dans **Paramètres → Mises à jour**, la recherche manuelle consulte les publications récentes du dépôt officiel GitHub sans authentification ni clé embarquée. Un client stable ne propose que les versions stables ; une préversion peut proposer une version stable ou une préversion plus récente. La recherche ne télécharge aucun fichier et ne lance aucune installation. Les versions sont accessibles par le lien vers les releases officielles. L'updater signé reste désactivé.
+Le portail vérifie les publications GitHub officielles au démarrage puis toutes les six heures, hors partie. **Paramètres → Mises à jour** permet aussi une recherche manuelle. Le canal stable exclut les préversions. Une installation requiert la confirmation du joueur, une version plus récente et une signature Tauri liée à cette version. Une session intégrée ouverte, même masquée, bloque l'installation. L'EXE/ZIP portable conserve le téléchargement manuel. L'installation signée (NSIS, app macOS, AppImage) reste désactivée tant que la clé publique n'est pas configurée ; voir le [guide d'activation](docs/windows-installer.md).
 
 
-Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande. Voir le [guide des releases](docs/releases.md).
+Le workflow [Ravel Launcher — cross-platform Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets Windows de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande ; après la [PR #28](https://github.com/Saurusius/ravel-launcher/pull/28), les validations Unix sont uniquement déclenchées explicitement. Voir le [guide des releases](docs/releases.md).
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -126,7 +126,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | Jalon | Objectif | État |
 | --- | --- | --- |
 | **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
-| **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
+| **0.3.0** | Installateur NSIS en validation ; updater signé préparé ; clé et validation native à réaliser | En cours |
 | **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
 | **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale ; annonces de maintenance intégrées, validation réelle à poursuivre |
 | **1.0.0** | Première distribution stable publique, Windows x64 uniquement ; validation fonctionnelle et sécurité | À faire |
@@ -134,7 +134,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 
 ### Priorités avant la V1.0
 
-1. Mettre en place les mises à jour automatiques signées et le redémarrage contrôlé, sans infrastructure payante.
+1. Configurer la clé de signature puis valider les mises à jour signées et le redémarrage contrôlé, sans infrastructure payante.
 2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows x64 ; préparer une distribution stable Windows seule, indépendante des builds Unix.
 3. Vérifier le plein écran F11, la barre immersive, la reprise de la table, les glisser-déposer et les erreurs réseau en conditions réelles.
 4. Effectuer une revue de sécurité, corriger les anomalies bloquantes et publier la première version stable après validation.
@@ -143,7 +143,7 @@ Les annonces restent strictement limitées à la disponibilité technique des se
 
 ### Pré-requis externes
 
-- **Mises à jour** : déterminer un canal HTTPS de distribution accessible aux utilisateurs autorisés, définir le format des installateurs, générer et conserver les clés de signature hors du dépôt, vérifier le mécanisme de mise à jour. Aucun secret GitHub ne sera embarqué dans le client.
+- **Mises à jour** : GitHub Releases publiques comme canal HTTPS ; générer et conserver les clés privées hors du dépôt, vérifier le mécanisme de mise à jour. Aucun secret GitHub ne sera embarqué dans le client.
 - **Discord** : application dédiée enregistrée. La présence facultative utilise le client Discord de bureau local, uniquement après consentement dans Paramètres ; elle ne vaut pas authentification. Voir [le guide Ravel Social](docs/ravel-social.md).
 - **Annonces** : source publique dédiée dans `announcements/maintenance.json`, indépendante du Codex, schéma validé et expiration obligatoire. Une absence de données n'est pas la preuve que tous les services fonctionnent.
 
