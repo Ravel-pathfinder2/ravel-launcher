@@ -14,7 +14,9 @@ Client desktop indépendant pour la communauté Ravel et ses parties Pathfinder 
 
 ## Présentation
 
-Ravel Launcher est la porte d'entrée vers les aventures de Ravel : choisissez votre serveur, jouez dans une fenêtre dédiée et retrouvez vos outils sans perdre votre session. Son identité visuelle reprend les couleurs officielles du Codex, dans une ambiance de launcher de jeu.
+Ravel Launcher est avant tout un lanceur de parties Foundry VTT : choisissez votre serveur, retrouvez vos outils essentiels et rejoignez votre table en un clic. Son identité visuelle reprend les couleurs officielles du Codex.
+
+Le launcher privilégie les fonctionnalités utiles à l'accès au jeu, la légèreté, la fiabilité et la sécurité.
 
 Le launcher **ne remplace ni le Codex ni Foundry**. Il ne gère pas les personnages, les quêtes, le calendrier, le lore ou les permissions. Il est développé dans son propre dépôt ; aucune modification de CODEXV1 ou de Foundry n'est nécessaire.
 
@@ -76,9 +78,10 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 - Animations désactivables ; réduction des animations du système respectée.
 - Aucun effet décoratif dans la vue distante de Foundry ou du Codex.
 
-### Confidentialité
+### Ravel Connected et confidentialité
 
-- Premier lancement : écran de connexion Discord puis parcours d’accès au Codex, avec mode invité explicite. Le Codex gère sa session dans le navigateur via son authentification officielle. Le profil peut également vérifier l’identité Discord par OAuth2 PKCE dans le navigateur, sans secret embarqué. Aucun transfert de session Codex. Le parcours natif reste à valider sur les trois plateformes avant distribution.
+- Premier lancement : connexion Discord proposée, puis parcours d'accès au Codex, avec mode invité explicite. L'identité Discord native utilise OAuth2 PKCE dans le navigateur, sans secret embarqué. Le Codex conserve son propre flux d'authentification, sa session et ses droits : une connexion Discord au launcher ne vaut pas connexion au Codex. Aucun transfert de session Codex ni contournement des permissions. Le parcours natif reste à valider sur les trois plateformes avant distribution.
+- Présence Discord facultative, désactivée par défaut : trois états génériques (launcher, Codex intégré ou table virtuelle ouverte) via le client Discord de bureau. Aucun nom de serveur, personnage, URL ni identifiant de compte transmis par le launcher. [Documentation Ravel Social](docs/ravel-social.md).
 - Accès Foundry facultatifs saisis manuellement et conservés dans le coffre natif du système. Ils ne sont pas encore utilisés pour une connexion automatique.
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
 - Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
@@ -111,7 +114,7 @@ Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Elect
 
 ## Feuille de route
 
-Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de sortie ni des fonctionnalités déjà garanties.
+Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de sortie ni des fonctionnalités déjà garanties. Le socle fonctionnel, Ravel Connected et la présence Discord sont implémentés sur `dev` ; la validation en conditions réelles reste nécessaire. La priorité est désormais la distribution fiable d'un launcher léger, avec des mises à jour sécurisées.
 
 | Jalon | Objectif | État |
 | --- | --- | --- |
@@ -121,11 +124,14 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale, validation native à poursuivre |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
 
-### Finitions validées à planifier
+### Priorités avant la V1.0
 
-- Fonds d'écran saisonniers et événementiels, fournis par Ravel ou sous licence autorisée.
-- Jingle original de lancement, facultatif et silencieux par défaut.
-- Validation sur Windows du raccourci F11 depuis Foundry, du survol de la barre immersive, du retour à la table et des glisser-déposer.
+1. Mettre en place les mises à jour automatiques signées et le redémarrage contrôlé, sans infrastructure payante.
+2. Valider les packages natifs et les parcours Discord, Codex et Foundry sous Windows, macOS (Intel et Apple Silicon) et Linux.
+3. Vérifier le plein écran F11, la barre immersive, la reprise de la table, les glisser-déposer et les erreurs réseau en conditions réelles.
+4. Effectuer une revue de sécurité, corriger les anomalies bloquantes et publier la première version stable après validation.
+
+Les annonces restent strictement limitées à la disponibilité technique des services (maintenance et incidents) ; aucune actualité RP ou communautaire n'est prévue.
 
 ### Pré-requis externes
 
