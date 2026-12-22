@@ -14,7 +14,7 @@ Object.assign(window,{
   serverAvailability:(url:string)=>invoke<'responding'|'http-error'|'unreachable'>('server_availability',{url}),
   checkUpdates:()=>invoke<UpdateOffer|null>('check_updates'),
   installUpdate:(version:string)=>invoke<void>('install_update',{version}),
-  openServer:(url:string)=>invoke<void>('open_view',{url,kind:'foundry'}),
+  openServer:(url:string,foundryProfile:import('./FoundryProfiles').FoundryProfile)=>invoke<void>('open_view',{url,kind:'foundry',foundryProfile}),
   openResource:(url:string)=>invoke<void>('open_resource',{url}),
   openCodex:(url:string)=>invoke<void>('open_view',{url,kind:'codex'}),
   closeServer:()=>invoke<void>('close_view'),
@@ -22,9 +22,9 @@ Object.assign(window,{
   setImmersive:(enabled:boolean)=>invoke<void>('set_immersive',{enabled}),
   toggleFullscreen:()=>invoke<void>('toggle_fullscreen'),
   navigateView:(direction:'back'|'forward')=>invoke<void>('navigate_view',{direction}),
-  saveAccess:(data:{identifier:string;key:string})=>invoke<void>('save_access',{data}),
-  accessStatus:()=>invoke<{available:boolean;saved:boolean}>('access_status'),
-  clearAccess:()=>invoke<void>('clear_access'),
+  saveAccess:(data:{identifier:string;key:string},foundryProfile?:import('./FoundryProfiles').FoundryProfile,serverUrl?:string)=>invoke<void>('save_access',{data,foundryProfile,serverUrl}),
+  accessStatus:(foundryProfile?:import('./FoundryProfiles').FoundryProfile,serverUrl?:string)=>invoke<{available:boolean;saved:boolean}>('access_status',{foundryProfile,serverUrl}),
+  clearAccess:(foundryProfile?:import('./FoundryProfiles').FoundryProfile,serverUrl?:string)=>invoke<void>('clear_access',{foundryProfile,serverUrl}),
   clearSession:(scope:'codex'|'foundry')=>invoke<void>('clear_session',{scope})
  }
 });

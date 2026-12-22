@@ -9,14 +9,14 @@ mod theme_media;
 
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
-    webview::{NewWindowResponse, PermissionResponse, WebviewBuilder},
+    webview::{NewWindowResponse, PermissionResponse, WebviewBuilder, PageLoadEvent},
     AppHandle, LogicalPosition, LogicalSize, Manager, State, WebviewUrl, WindowEvent,
 };
 
 static VIEW_SEQUENCE: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Default)]
-struct CurrentView(Mutex<Option<(String, String, String, bool)>>, AtomicBool);
+struct CurrentView(Mutex<Option<(String, String, String, bool, String)>>, AtomicBool);
 
 // One native lease prevents opening/resetting an integrated session during installation.
 #[derive(Default)]
@@ -42,6 +42,39 @@ fn authorized(caller: &tauri::webview::Webview) -> Result<(), String> {
 
 fn profile(kind: &str) -> [u8; 16] {
     if kind == "codex" { [11; 16] } else { [22; 16] }
+}
+
+fn foundry_profile_id(role: &str) -> [u8; 16] {
+    match role { "player" => [33; 16], "gm" => [44; 16], _ => profile("foundry") }
+}
+
+fn game_profile(raw: Option<&str>) -> Result<&str, String> {
+    match raw.unwrap_or("manual") {
+        role @ ("manual" | "player" | "gm") => Ok(role),
+        _ => Err("Profil Foundry invalide".into()),
+    }
+}
+
+// Only exact official HTTPS roots may receive saved credentials.
+fn official_foundry_server(address: &url::Url) -> Option<&'static str> {
+    if address.scheme() != "https" || address.port().is_some()
+        || !address.username().is_empty() || address.password().is_some()
+        || address.path() != "/" || address.query().is_some() || address.fragment().is_some() {
+        return None;
+    }
+    match address.host_str()? {
+        "play.ravel.pathfinder2.fr" => Some("hub"),
+        "play2.ravel.pathfinder2.fr" => Some("world2"),
+        "play3.ravel.pathfinder2.fr" => Some("world3"),
+        "play4.ravel.pathfinder2.fr" => Some("world4"),
+        _ => None,
+    }
+}
+
+fn is_join_page(address: &url::Url, expected_origin: &url::Origin) -> bool {
+    address.origin() == *expected_origin && address.path() == "/join"
+        && address.query().is_none() && address.fragment().is_none()
+        && address.username().is_empty() && address.password().is_none()
 }
 
 fn valid_url(raw: &str, kind: &str) -> Result<url::Url, String> {
@@ -76,12 +109,12 @@ async fn open_resource(caller: tauri::webview::Webview, url: String) -> Result<(
 
 fn close_current(app: &AppHandle, current: &CurrentView) -> Result<(), String> {
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
-    if let Some((label, _, _, _)) = previous {
+    if let Some((label, _, _, _, _)) = previous {
         if let Some(webview) = app.get_webview(&label) {
             webview.close().map_err(|e| e.to_string())?;
         }
         let mut state = current.0.lock().map_err(|_| "État indisponible")?;
-        if state.as_ref().map(|(name, _, _, _)| name) == Some(&label) {
+        if state.as_ref().map(|(name, _, _, _, _)| name) == Some(&label) {
             *state = None;
         }
     }
@@ -99,7 +132,7 @@ fn restore_launcher_bounds(app: &AppHandle) -> Result<(), String> {
 
 fn resize_current(app: &AppHandle, current: &CurrentView) {
     let _ = restore_launcher_bounds(app);
-    let label = current.0.lock().ok().and_then(|state| state.as_ref().filter(|(_, _, _, visible)| *visible).map(|(name, _, _, _)| name.clone()));
+    let label = current.0.lock().ok().and_then(|state| state.as_ref().filter(|(_, _, _, visible, _)| *visible).map(|(name, _, _, _, _)| name.clone()));
     let Some(label) = label else { return; };
     let (Some(window), Some(view)) = (app.get_window("main"), app.get_webview(&label)) else { return; };
     if let (Ok(size), Ok(scale)) = (window.inner_size(), window.scale_factor()) {
@@ -113,21 +146,31 @@ fn resize_current(app: &AppHandle, current: &CurrentView) {
 #[tauri::command]
 async fn open_view(
     app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>,
-    url: String, kind: String, gate: State<'_, UpdateGate>,
+    url: String, kind: String, foundry_profile: Option<String>, gate: State<'_, UpdateGate>,
 ) -> Result<(), String> {
     authorized(&caller)?;
     let _lease = gate.acquire()?;
     let address = valid_url(&url, &kind)?;
+    let game_profile = game_profile(foundry_profile.as_deref())?.to_owned();
+    if kind != "foundry" && game_profile != "manual" {
+        return Err("Profil réservé à Foundry".into());
+    }
+    if !cfg!(windows) && game_profile != "manual" {
+        return Err("Les profils de jeu sont disponibles sur Windows.".into());
+    }
     current.1.store(false, Ordering::Relaxed);
     let origin = address.origin();
     let canonical = address.to_string();
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
-    if let Some((label, previous_kind, previous_url, false)) = previous {
-        if kind == "foundry" && previous_kind == kind && previous_url == canonical {
+    if let Some((label, previous_kind, previous_url, false, previous_profile)) = previous {
+        if kind == "foundry" && previous_kind == kind && previous_profile != game_profile {
+            return Err("Fermez la table conservée avant de changer de profil.".into());
+        }
+        if kind == "foundry" && previous_kind == kind && previous_url == canonical && previous_profile == game_profile {
             if let Some(view) = app.get_webview(&label) {
                 view.show().map_err(|e| e.to_string())?;
                 *current.0.lock().map_err(|_| "État indisponible")? =
-                    Some((label, kind, canonical, true));
+                    Some((label, kind, canonical, true, game_profile.clone()));
                 resize_current(&app, &current);
                 return Ok(());
             }
@@ -139,18 +182,51 @@ async fn open_view(
     let scale = parent.scale_factor().map_err(|e| e.to_string())?;
     let logical = size.to_logical::<f64>(scale);
     let label = format!("ravel-{}", VIEW_SEQUENCE.fetch_add(1, Ordering::Relaxed));
+    // Fetch the credential only for the chosen role and official server, and never
+    // return it to the launcher UI. Missing/unavailable credentials leave manual login.
+    let access = if kind == "foundry" && game_profile != "manual" && official_foundry_server(&address).is_some() {
+        stored_access(&game_profile, &address).ok().flatten()
+    } else { None };
+    let join_origin = origin.clone();
+    let pending_access = Mutex::new(access);
+    let launch_time = std::time::Instant::now();
+    let profile_id = if kind == "foundry" { foundry_profile_id(&game_profile) } else { profile(&kind) };
     let builder = WebviewBuilder::new(label.clone(), WebviewUrl::External(address))
-        .profile_identifier(profile(&kind))
+        .profile_identifier(profile_id)
+        .on_page_load(move |view, payload| {
+            if !matches!(payload.event(), PageLoadEvent::Finished) { return; }
+            // One attempt per explicit launch, only on the exact official join page.
+            if launch_time.elapsed() > std::time::Duration::from_secs(30) || !is_join_page(payload.url(), &join_origin) {
+                if launch_time.elapsed() > std::time::Duration::from_secs(30) || payload.url().path() != "/" {
+                    if let Ok(mut pending) = pending_access.lock() { pending.take(); }
+                }
+                return;
+            }
+            if let Some(data) = pending_access.lock().ok().and_then(|mut pending| pending.take()) {
+                if let (Ok(data), Ok(origin)) = (serde_json::to_string(&data), serde_json::to_string(&join_origin.ascii_serialization())) {
+                    let script = format!("({})({},{});", include_str!("foundry-login.js"), data, origin);
+                    // Do not log errors or the script (it contains the user's access key).
+                    let _ = view.eval(&script);
+                }
+            }
+        })
         .disable_drag_drop_handler()
         .on_navigation(move |next| next.origin() == origin)
         .on_new_window(|_, _| NewWindowResponse::Deny)
         .on_permission_request(|_, _| PermissionResponse::Deny);
+    // Distinct directories also isolate the roles on older WebView2 runtimes.
+    // Named views are private so a previous manual login cannot override the role.
+    #[cfg(windows)]
+    let builder = if kind == "foundry" && game_profile != "manual" {
+        builder.data_directory(app.path().app_local_data_dir().map_err(|_| "Dossier de profil indisponible")?
+            .join("foundry-profiles").join(&game_profile)).incognito(true)
+    } else { builder };
     let view = parent.add_child(
         builder,
         LogicalPosition::new(0., 64.),
         LogicalSize::new(logical.width.max(1.), (logical.height - 64.).max(1.)),
     ).map_err(|e| e.to_string())?;
-    *current.0.lock().map_err(|_| "État indisponible")? = Some((label, kind, canonical, true));
+    *current.0.lock().map_err(|_| "État indisponible")? = Some((label, kind, canonical, true, game_profile.clone()));
     #[cfg(windows)]
     install_game_accelerator(&view, &app);
     #[cfg(not(windows))]
@@ -164,16 +240,16 @@ fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_
     let previous = current.0.lock().map_err(|_| "État indisponible")?.clone();
     if terminate.unwrap_or(false) {
         // Only an explicit user action closes a retained Foundry session.
-        if previous.as_ref().is_some_and(|(_, kind, _, visible)| kind != "foundry" || *visible) {
+        if previous.as_ref().is_some_and(|(_, kind, _, visible, _)| kind != "foundry" || *visible) {
             return Err("Seule une table Foundry masquée peut être fermée depuis le launcher.".into());
         }
         close_current(&app, &current)?;
-    } else if let Some((label, kind, url, true)) = previous {
+    } else if let Some((label, kind, url, true, game_profile)) = previous {
         if kind == "foundry" {
             if let Some(view) = app.get_webview(&label) {
                 view.hide().map_err(|e| e.to_string())?;
                 *current.0.lock().map_err(|_| "État indisponible")? =
-                    Some((label, kind, url, false));
+                    Some((label, kind, url, false, game_profile));
             } else {
                 close_current(&app, &current)?;
             }
@@ -189,13 +265,13 @@ fn close_view(app: AppHandle, caller: tauri::webview::Webview, current: State<'_
     restore_launcher_bounds(&app)?;
     caller.set_focus().map_err(|e| e.to_string())?;
     let retained = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().is_some_and(|(_, kind, _, _)| kind == "foundry");
+        .as_ref().is_some_and(|(_, kind, _, _, _)| kind == "foundry");
     Ok(retained)
 }
 
 fn active(app: &AppHandle, current: &CurrentView) -> Result<tauri::webview::Webview, String> {
     let label = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().filter(|(_, _, _, visible)| *visible).map(|(label, _, _, _)| label.clone()).ok_or("Aucune vue ouverte")?;
+        .as_ref().filter(|(_, _, _, visible, _)| *visible).map(|(label, _, _, _, _)| label.clone()).ok_or("Aucune vue ouverte")?;
     app.get_webview(&label).ok_or("Vue indisponible".into())
 }
 
@@ -279,7 +355,7 @@ fn install_game_accelerator(view: &tauri::webview::Webview, app: &AppHandle) {
                 let _ = app.run_on_main_thread(move || {
                     let current = app_for_toggle.state::<CurrentView>();
                     let is_active = current.0.lock().ok().is_some_and(|state|
-                        state.as_ref().is_some_and(|(active, _, _, visible)| *visible && active == &label));
+                        state.as_ref().is_some_and(|(active, _, _, visible, _)| *visible && active == &label));
                     if is_active {
                         let _ = toggle_main_fullscreen(&app_for_toggle);
                     }
@@ -306,27 +382,36 @@ async fn clear_session(
     // A temporary view uses precisely the same WebView2 profile as the selected service.
     close_current(&app, &current)?;
     let parent = app.get_window("main").ok_or("Fenêtre introuvable")?;
-    let label = format!("ravel-reset-{}", VIEW_SEQUENCE.fetch_add(1, Ordering::Relaxed));
-    let temporary = parent.add_child(
-        WebviewBuilder::new(label, WebviewUrl::External(url::Url::parse("about:blank").map_err(|e| e.to_string())?))
-            .profile_identifier(profile(&scope))
-            .on_new_window(|_, _| NewWindowResponse::Deny)
-            .on_permission_request(|_, _| PermissionResponse::Deny),
-        LogicalPosition::new(0., 0.),
-        LogicalSize::new(1., 1.),
-    ).map_err(|e| e.to_string())?;
-    let cleared = temporary.clear_all_browsing_data().map_err(|e| e.to_string());
-    // WebView2 clearing is asynchronous; this delay does not certify completion.
-    if cleared.is_ok() {
-        std::thread::sleep(std::time::Duration::from_millis(750));
+    let roles: &[&str] = if scope == "foundry" && cfg!(windows) { &["manual", "player", "gm"] } else { &["manual"] };
+    for role in roles {
+        let label = format!("ravel-reset-{}", VIEW_SEQUENCE.fetch_add(1, Ordering::Relaxed));
+        let builder = WebviewBuilder::new(label, WebviewUrl::External(url::Url::parse("about:blank").map_err(|e| e.to_string())?))
+                .profile_identifier(if scope == "foundry" { foundry_profile_id(role) } else { profile(&scope) })
+                .on_new_window(|_, _| NewWindowResponse::Deny)
+                .on_permission_request(|_, _| PermissionResponse::Deny);
+        #[cfg(windows)]
+        let builder = if scope == "foundry" && *role != "manual" {
+            builder.data_directory(app.path().app_local_data_dir().map_err(|_| "Dossier de profil indisponible")?
+                .join("foundry-profiles").join(role))
+        } else { builder };
+        let temporary = parent.add_child(
+            builder,
+            LogicalPosition::new(0., 0.),
+            LogicalSize::new(1., 1.),
+        ).map_err(|e| e.to_string())?;
+        let cleared = temporary.clear_all_browsing_data().map_err(|e| e.to_string());
+        // WebView2 clearing is asynchronous; this delay does not certify completion.
+        if cleared.is_ok() {
+            std::thread::sleep(std::time::Duration::from_millis(750));
+        }
+        let closed = temporary.close().map_err(|e| e.to_string());
+        let restored = restore_launcher_bounds(&app);
+        let focused = caller.set_focus().map_err(|e| e.to_string());
+        cleared?;
+        closed?;
+        restored?;
+        focused?;
     }
-    let closed = temporary.close().map_err(|e| e.to_string());
-    let restored = restore_launcher_bounds(&app);
-    let focused = caller.set_focus().map_err(|e| e.to_string());
-    cleared?;
-    closed?;
-    restored?;
-    focused?;
     Ok(())
 }
 
@@ -336,26 +421,48 @@ struct AccessData { identifier: String, key: String }
 struct AccessState { available: bool, saved: bool }
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-fn keyring_entry() -> Result<keyring::Entry, String> {
-    keyring::Entry::new("fr.ravel.launcher.tauri", "foundry-access").map_err(|e| e.to_string())
+fn keyring_entry(role: Option<&str>, server_url: Option<&str>) -> Result<keyring::Entry, String> {
+    let account = match (role, server_url) {
+        (None, None) => "foundry-access".to_owned(), // legacy, never auto-used
+        (Some(role @ ("player" | "gm")), Some(server_url)) if cfg!(windows) => {
+            let address = valid_url(server_url, "foundry")?;
+            let server = official_foundry_server(&address).ok_or("Serveur officiel requis")?;
+            format!("foundry-access-{role}-{server}")
+        }
+        _ => return Err("Profil ou serveur Foundry invalide".into()),
+    };
+    keyring::Entry::new("fr.ravel.launcher.tauri", &account).map_err(|_| "Coffre sécurisé indisponible".into())
+}
+
+fn stored_access(role: &str, address: &url::Url) -> Result<Option<AccessData>, String> {
+    #[cfg(windows)]
+    {
+        match keyring_entry(Some(role), Some(address.as_str()))?.get_password() {
+            Ok(raw) => serde_json::from_str(&raw).map(Some).map_err(|_| "Accès enregistré invalide".into()),
+            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(_) => Err("Coffre sécurisé indisponible".into()),
+        }
+    }
+    #[cfg(not(windows))]
+    { let _ = (role, address); Ok(None) }
 }
 #[tauri::command]
-fn save_access(caller: tauri::webview::Webview, data: AccessData) -> Result<(), String> {
+fn save_access(caller: tauri::webview::Webview, data: AccessData, foundry_profile: Option<String>, server_url: Option<String>) -> Result<(), String> {
     authorized(&caller)?;
     if data.identifier.trim().is_empty() || data.identifier.len() > 256
         || data.key.trim().is_empty() || data.key.len() > 2048 {
         return Err("Accès invalides".into());
     }
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    { return keyring_entry()?.set_password(&serde_json::to_string(&data).map_err(|e| e.to_string())?).map_err(|e| e.to_string()); }
+    { return keyring_entry(foundry_profile.as_deref(), server_url.as_deref())?.set_password(&serde_json::to_string(&data).map_err(|e| e.to_string())?).map_err(|e| e.to_string()); }
     #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
     { Err("Coffre sécurisé indisponible sur ce système".into()) }
 }
 #[tauri::command]
-fn access_status(caller: tauri::webview::Webview) -> Result<AccessState, String> {
+fn access_status(caller: tauri::webview::Webview, foundry_profile: Option<String>, server_url: Option<String>) -> Result<AccessState, String> {
     authorized(&caller)?;
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    { return match keyring_entry()?.get_password() {
+    { return match keyring_entry(foundry_profile.as_deref(), server_url.as_deref())?.get_password() {
         Ok(_) => Ok(AccessState {available:true,saved:true}),
         Err(keyring::Error::NoEntry) => Ok(AccessState {available:true,saved:false}),
         Err(e) => Err(e.to_string()),
@@ -364,10 +471,10 @@ fn access_status(caller: tauri::webview::Webview) -> Result<AccessState, String>
     { Ok(AccessState {available:false,saved:false}) }
 }
 #[tauri::command]
-fn clear_access(caller: tauri::webview::Webview) -> Result<(), String> {
+fn clear_access(caller: tauri::webview::Webview, foundry_profile: Option<String>, server_url: Option<String>) -> Result<(), String> {
     authorized(&caller)?;
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    { return match keyring_entry()?.delete_credential() {
+    { return match keyring_entry(foundry_profile.as_deref(), server_url.as_deref())?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(e) => Err(e.to_string()),
     }; }
@@ -403,7 +510,7 @@ async fn server_availability(caller: tauri::webview::Webview, url: String) -> Re
 async fn fetch_official_theme(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<String, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().is_some_and(|(_, _, _, visible)| *visible);
+        .as_ref().is_some_and(|(_, _, _, visible, _)| *visible);
     if playing { return Err("Thème officiel indisponible pendant une session intégrée.".into()); }
     official_theme::fetch_theme().await
 }
@@ -431,7 +538,7 @@ async fn fetch_theme_media(caller: tauri::webview::Webview, current: State<'_, C
 async fn fetch_maintenance(caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<String, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().is_some_and(|(_, _, _, visible)| *visible);
+        .as_ref().is_some_and(|(_, _, _, visible, _)| *visible);
     if playing { return Err("Annonces indisponibles pendant une session intégrée.".into()); }
     maintenance::fetch_feed().await
 }
@@ -440,7 +547,7 @@ async fn fetch_maintenance(caller: tauri::webview::Webview, current: State<'_, C
 async fn check_updates(app: AppHandle, caller: tauri::webview::Webview, current: State<'_, CurrentView>) -> Result<Option<signed_update::Offer>, String> {
     authorized(&caller)?;
     let playing = current.0.lock().map_err(|_| "État indisponible")?
-        .as_ref().is_some_and(|(_, _, _, visible)| *visible);
+        .as_ref().is_some_and(|(_, _, _, visible, _)| *visible);
     if playing {
         return Err("Revenez au launcher avant de vérifier les mises à jour.".into());
     }
@@ -535,6 +642,26 @@ mod tests {
     #[test]
     fn separates_service_profiles() {
         assert_ne!(profile("codex"), profile("foundry"));
+        assert_ne!(foundry_profile_id("player"), foundry_profile_id("gm"));
+        assert_ne!(foundry_profile_id("manual"), foundry_profile_id("gm"));
+        assert_ne!(foundry_profile_id("player"), profile("codex"));
+    }
+    #[test]
+    fn credentials_are_bound_to_official_servers_and_join_path() {
+        let start = url::Url::parse("https://play2.ravel.pathfinder2.fr/").unwrap();
+        assert_eq!(official_foundry_server(&start), Some("world2"));
+        for raw in ["http://play2.ravel.pathfinder2.fr/", "https://play2.ravel.pathfinder2.fr:444/",
+            "https://play2.ravel.pathfinder2.fr.evil.example/", "https://play2.ravel.pathfinder2.fr/join",
+            "https://play2.ravel.pathfinder2.fr/?x=1", "https://user@play2.ravel.pathfinder2.fr/"] {
+            assert!(official_foundry_server(&url::Url::parse(raw).unwrap()).is_none(), "{raw}");
+        }
+        let origin = start.origin();
+        assert!(is_join_page(&start.join("join").unwrap(), &origin));
+        assert!(!is_join_page(&start.join("join?x=1").unwrap(), &origin));
+        assert!(!is_join_page(&start.join("game").unwrap(), &origin));
+        assert!(!is_join_page(&url::Url::parse("https://play3.ravel.pathfinder2.fr/join").unwrap(), &origin));
+        assert!(game_profile(Some("gm")).is_ok());
+        assert!(game_profile(Some("../gm")).is_err());
     }
 }
 

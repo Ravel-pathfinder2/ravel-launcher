@@ -12,7 +12,7 @@ Le launcher fonctionne sans compte. L'écran Profil indique explicitement que Di
 - Vérifier l'état OAuth, utiliser PKCE si le flux le permet, vérifier le retour et l'expiration.
 - Ne pas stocker de jeton ou clé Foundry dans localStorage, les journaux ou GitHub.
 - Stockage des secrets côté processus principal via protection du système, uniquement après consentement.
-- Ne présenter le choix MJ que pour un compte MJ explicitement autorisé par le service. Foundry reste responsable de l'autorisation finale.
+- Le profil local MJ n’accorde aucun droit : sa clé doit être celle d’un compte MJ autorisé par Foundry, qui reste responsable de l’autorisation finale.
 - Ne transmettre une clé qu'au serveur officiel correspondant, après vérification de l'origine et du compte.
 - Aucun changement au CODEXV1. Si le contrat nécessaire n'existe pas, arrêter l'intégration automatique et demander une décision.
 
@@ -52,3 +52,7 @@ Validation : premier lancement vierge, session enregistrée valide/non valide, a
 ## Navigation contextualisée
 
 Le portail propose des accès directs à Mon profil, Mes quêtes, Calendrier et Paramètres du compte ; les pages utilisent toujours les droits et la session du Codex. Les mondes publics sont accessibles sans passer par l'espace de gestion. En cas de redirection bloquée dans la vue intégrée, l'entrée peut être ouverte dans le navigateur. Statut de session Codex non vérifié : l'ouverture d'une page de connexion ne constitue pas un SSO. Une connexion unique nécessiterait un contrat d'identité et d'échange de session explicitement autorisé par le Codex ; aucune clé d'intégration ni aucun cookie n'est réutilisé par le launcher.
+
+## Profils de jeu Foundry (Windows)
+
+Les utilisateurs enregistrent manuellement leurs accès par profil et serveur officiel. Le launcher tente la connexion sur le formulaire natif de Foundry, sans utiliser les cookies Discord/Codex ni confirmer les droits MJ. Voir [Accès Foundry personnels](secure-storage.md) pour le stockage, la migration et les essais.
