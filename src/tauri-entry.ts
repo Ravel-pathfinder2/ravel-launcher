@@ -1,7 +1,9 @@
 import {invoke} from '@tauri-apps/api/core';
 import type {DiscordProfile} from './DiscordAccount';
+import type {PresenceActivity, PresenceStatus} from './presenceModel';
 Object.assign(window,{
  ravel:{
+  presenceSync:(activity:PresenceActivity|null,retry:boolean)=>invoke<PresenceStatus>('presence_sync',{activity,retry}),
   discordLogin:()=>invoke<DiscordProfile>('discord_login'),
   discordStatus:()=>invoke<DiscordProfile|null>('discord_status'),
   discordLogout:()=>invoke<{revoked:boolean}>('discord_logout'),

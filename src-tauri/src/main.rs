@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod release_check;
 mod discord_auth;
+mod presence;
 
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Mutex};
 use tauri::{
@@ -380,16 +381,27 @@ async fn check_updates(caller: tauri::webview::Webview, current: State<'_, Curre
     release_check::check_for_update().await
 }
 
+#[tauri::command]
+fn presence_sync(caller: tauri::webview::Webview, state: State<'_, presence::PresenceState>, activity: Option<presence::PresenceActivity>, retry: bool) -> Result<presence::PresenceStatus, String> {
+    authorized(&caller)?;
+    state.request(activity, retry)
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(CurrentView::default())
         .manage(discord_auth::DiscordState::default())
+        .manage(presence::PresenceState::default())
         .invoke_handler(tauri::generate_handler![
             open_view, close_view, reload_view, navigate_view, toggle_fullscreen, set_immersive,
             clear_session, save_access, access_status, clear_access, server_availability, open_resource, check_updates,
-            discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel
+            discord_auth::discord_login, discord_auth::discord_status, discord_auth::discord_logout, discord_auth::discord_cancel,
+            presence_sync
         ])
         .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, WindowEvent::Destroyed) {
+                let _ = window.app_handle().state::<presence::PresenceState>().request(None, false);
+            }
             if window.label() == "main" && matches!(event, WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. }) {
                 let app = window.app_handle();
                 let state = app.state::<CurrentView>();

@@ -107,7 +107,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          # Standard public arm64 runner; macos-15 jobs were cancelled before startup.
+          - runner: macos-26
             label: macOS arm64
             arch: arm64
             os: macos

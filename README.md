@@ -118,7 +118,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 | **0.2.0** | Expérience alpha, dépannage et validation en partie | Socle disponible ; tests réels à poursuivre |
 | **0.3.0** | Installateur NSIS en validation ; mises à jour signées, téléchargement sécurisé et redémarrage confirmé à réaliser | En cours |
 | **0.4.0** | Ravel Connected : connexion Codex, identité Discord native et gestion sûre des sessions | En préparation (#14) |
-| **0.5.0** | Connectivité : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | À faire |
+| **0.5.0** | Ravel Social : Discord Rich Presence avec opt-in ; annonces officielles de maintenance | Rich Presence expérimentale, validation native à poursuivre |
 | **1.0.0** | Première distribution stable publique, validation fonctionnelle et sécurité sur les plateformes supportées | À faire |
 
 ### Finitions validées à planifier
@@ -130,7 +130,7 @@ Les étapes ci-dessous constituent des objectifs indicatifs, non des dates de so
 ### Pré-requis externes
 
 - **Mises à jour** : déterminer un canal HTTPS de distribution accessible aux utilisateurs autorisés, définir le format des installateurs, générer et conserver les clés de signature hors du dépôt, vérifier le mécanisme de mise à jour. Aucun secret GitHub ne sera embarqué dans le client.
-- **Discord** : disposer d'une application Discord Ravel et de son identifiant public, configurer ses visuels ; activité facultative, sans publier de serveur personnel ni d'identité Foundry. La présence ne vaut pas authentification.
+- **Discord** : application dédiée enregistrée. La présence facultative utilise le client Discord de bureau local, uniquement après consentement dans Paramètres ; elle ne vaut pas authentification. Voir [le guide Ravel Social](docs/ravel-social.md).
 - **Annonces** : disposer d'une source officielle de maintenance dédiée, indépendante du Codex, avec schéma et politique d'expiration. Une absence de données n'est pas la preuve que tous les services fonctionnent.
 
 ## Architecture technique
