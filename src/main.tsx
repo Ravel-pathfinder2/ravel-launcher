@@ -283,7 +283,7 @@ function App(){
   {error&&<p role="alert" className="server-error portal-error">{error}</p>}<div key={page} className={motion.enabled?'page-enter':undefined}>
   {page==='Accueil'?<>
    <section className="hero portal-hero"><div className="hero-art" aria-hidden="true">{theme.source!==BUNDLED_WALLPAPER&&<img className="hero-wallpaper" src={theme.source} alt="" onError={()=>theme.rejectWallpaper(theme.source)}/>}</div>{motion.enabled&&<Embers/>}
-    <div className="hero-content"><div className="portal-hero-emblem"><img src="./ravel-shield.ico" alt=""/></div><h1>Votre aventure<br/>continue.</h1><p>Le Codex raconte le monde.<br/>Le launcher vous y emmène.</p><div className="hero-actions"><button className="portal-hero-link" onClick={()=>showPage('Aventures')}>Explorer les aventures <PortalIcon name="arrow"/></button></div></div>
+    <div className="hero-content"><div className="portal-hero-emblem"><img src="./ravel-shield.ico" alt=""/></div><h1>{theme.copy.title}</h1><p>{theme.copy.subtitle}</p><div className="hero-actions"><button className="portal-hero-link" onClick={()=>showPage('Aventures')}>Explorer les aventures <PortalIcon name="arrow"/></button></div></div>
    </section>
    <PortalHomeSections onPage={showPage} onOpen={link=>void openPortalLink(link)} {...codexAccess}/>
    <MaintenanceOverview model={maintenance} onOpen={()=>showPage('Statut')}/>

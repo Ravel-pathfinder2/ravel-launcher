@@ -1,8 +1,10 @@
-//! One fixed, public, static WebP. No configurable destinations or credentials.
+//! Fixed public static WebP and plain-text JSON caption. No configurable destinations or credentials.
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 
 const THEME_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-portal.webp";
+const COPY_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-theme.json";
 const RESPONSE_LIMIT: usize = 300_000;
+const COPY_LIMIT: usize = 4096;
 const MAX_WIDTH: u32 = 2560;
 const MAX_HEIGHT: u32 = 1440;
 const UNAVAILABLE: &str = "Thème officiel indisponible.";
@@ -58,6 +60,45 @@ fn static_webp_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
     Some((w,h))
 }
 
+#[derive(serde::Deserialize, serde::Serialize)]
+struct HeroCopy {
+    title: String,
+    subtitle: String,
+}
+
+fn valid_copy_text(value: &str, max: usize) -> bool {
+    !value.trim().is_empty() && value.chars().count() <= max
+        && value.matches('\n').count() <= 1
+        && value.chars().all(|c| !c.is_control() || c == '\n')
+}
+
+fn parse_copy(body: &[u8]) -> Result<HeroCopy, String> {
+    if body.len() > COPY_LIMIT { return Err(UNAVAILABLE.into()); }
+    let copy: HeroCopy = serde_json::from_slice(body).map_err(|_| UNAVAILABLE.to_owned())?;
+    if !valid_copy_text(&copy.title, 60) || !valid_copy_text(&copy.subtitle, 160) {
+        return Err(UNAVAILABLE.into());
+    }
+    Ok(copy)
+}
+
+// Keep image and text together in one verified local cache entry.
+#[derive(serde::Serialize)]
+struct OfficialTheme { image: String, copy: HeroCopy }
+
+async fn fetch_copy(client: &reqwest::Client) -> Result<HeroCopy, String> {
+    let mut response = client.get(COPY_URL).send().await.map_err(|_| UNAVAILABLE.to_owned())?;
+    if !response.status().is_success()
+        || response.content_length().is_some_and(|n| n > COPY_LIMIT as u64) {
+        return Err(UNAVAILABLE.into());
+    }
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| UNAVAILABLE.to_owned())? {
+        if chunk.len() > COPY_LIMIT.saturating_sub(body.len()) { return Err(UNAVAILABLE.into()); }
+        body.extend_from_slice(&chunk);
+    }
+    parse_copy(&body)
+}
+
 pub async fn fetch_theme() -> Result<String, String> {
     let client = reqwest::Client::builder()
         .https_only(true)
@@ -77,7 +118,11 @@ pub async fn fetch_theme() -> Result<String, String> {
     }
     // Container preflight only; the local webview verifies that it can decode the image.
     static_webp_dimensions(&body).ok_or_else(|| UNAVAILABLE.to_owned())?;
-    Ok(format!("data:image/webp;base64,{}", STANDARD.encode(body)))
+    let copy = fetch_copy(&client).await?;
+    serde_json::to_string(&OfficialTheme {
+        image: format!("data:image/webp;base64,{}", STANDARD.encode(body)),
+        copy,
+    }).map_err(|_| UNAVAILABLE.into())
 }
 
 #[cfg(test)]
@@ -99,6 +144,23 @@ mod tests {
         let mut bytes=vec![0x2f];
         bytes.extend_from_slice(&((w-1)|((h-1)<<14)).to_le_bytes());
         bytes
+    }
+    #[test]
+    fn bundled_copy_is_valid_and_rejects_malformed_or_oversized_text() {
+        let copy = parse_copy(include_bytes!("../../public/ravel-theme.json")).unwrap();
+        assert_eq!(copy.title, "Votre aventure\ncontinue.");
+        assert_eq!(copy.subtitle, "Le Codex raconte le monde.\nLe launcher vous y emmène.");
+        for bad in [
+            br#"{"title":" ","subtitle":"Texte"}"#.as_slice(),
+            br#"{"title":"Titre","subtitle":12}"#.as_slice(),
+            br#"{"title":"a\nb\nc","subtitle":"Texte"}"#.as_slice(),
+            br#"{"title":"Titre","subtitle":"a\u0000b"}"#.as_slice(),
+        ] {
+            assert!(parse_copy(bad).is_err());
+        }
+        let oversized = serde_json::json!({"title":"a".repeat(61),"subtitle":"Texte"});
+        assert!(parse_copy(&serde_json::to_vec(&oversized).unwrap()).is_err());
+        assert!(parse_copy(&vec![b' '; COPY_LIMIT + 1]).is_err());
     }
     #[test]
     fn bundled_official_art_matches_the_remote_image_policy() {

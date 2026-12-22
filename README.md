@@ -74,7 +74,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 ### Identité visuelle
 
 - Blason officiel animé au lancement, écran d'apparition d'environ 1,55 s skippable.
-- Deux thèmes : **Ravel officiel** (fond administré depuis le dépôt, actualisé automatiquement avec secours local) et **Personnalisé** (image locale du joueur). La palette Ravel reste identique. [Guide d'administration du fond](docs/launcher-themes.md).
+- Deux thèmes : **Ravel officiel** (fond et texte administrés depuis le dépôt, actualisés automatiquement avec secours local) et **Personnalisé** (image locale du joueur et motto par défaut). La palette Ravel reste identique. [Guide d'administration du fond](docs/launcher-themes.md).
 - Braises discrètes, transitions de navigation de 210 ms, lueur au survol du bouton Jouer.
 - Animations désactivables ; réduction des animations du système respectée.
 - Aucun effet décoratif dans la vue distante de Foundry ou du Codex.

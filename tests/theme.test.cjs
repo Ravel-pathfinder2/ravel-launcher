@@ -37,6 +37,8 @@ test('official images use one guarded, bounded HTTPS source without opening webv
  assert.match(native,/fn fetch_official_theme\(caller: tauri::webview::Webview, current: State<'_, CurrentView>\)/);
  assert.match(native,/authorized\(&caller\)\?;[\s\S]*?official_theme::fetch_theme\(\).await/);
  assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-portal\.webp/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-theme\.json/);
+ assert.match(worker,/COPY_LIMIT\.saturating_sub\(body\.len\(\)\)/);
  assert.match(worker,/\.https_only\(true\)/);
  assert.match(worker,/redirect\(reqwest::redirect::Policy::none\(\)\)/);
  assert.match(worker,/RESPONSE_LIMIT\.saturating_sub\(body\.len\(\)\)/);
@@ -56,4 +58,32 @@ test('theme fetch is restricted to the visible official launcher and custom mode
  assert.match(ui,/localStorage.setItem\(MODE_KEY,value\)/);
  assert.match(ui,/window.clearInterval\(timer\)/);
  assert.doesNotMatch(ui,/fetch\(/);
+});
+
+test('official captions are editable and custom mode always uses the default motto',()=>{
+ const copy={title:'Les fêtes de Ravel',subtitle:'Découvrez les aventures de la saison.'};
+ const pair={image:remote,copy};
+ const bundled=JSON.parse(fs.readFileSync('public/ravel-theme.json','utf8'));
+ assert.deepEqual(bundled,model.DEFAULT_HERO_COPY);
+ assert.deepEqual(model.readOfficialTheme(JSON.stringify(pair)),pair);
+ assert.deepEqual(model.activeHeroCopy('official',pair),copy);
+ assert.deepEqual(model.activeHeroCopy('custom',pair),model.DEFAULT_HERO_COPY);
+ assert.deepEqual(model.activeHeroCopy('official',null),model.DEFAULT_HERO_COPY);
+ assert.deepEqual(model.readOfficialTheme(remote),{image:remote,copy:model.DEFAULT_HERO_COPY});
+});
+test('caption validation rejects malformed text and never separates the cached image and copy',()=>{
+ const subtitle='Texte de Ravel';
+ for(const title of ['', ' ', 'a'.repeat(61), 'a\nb\nc', 'a\u0000b', 42, null]){
+  assert.equal(model.readHeroCopy({title,subtitle}),null);
+  assert.equal(model.readOfficialTheme(JSON.stringify({image:remote,copy:{title,subtitle}})),null);
+ }
+ assert.equal(model.readHeroCopy({title:'OK',subtitle:'a'.repeat(161)}),null);
+ assert.equal(model.readOfficialTheme(JSON.stringify({image:local,copy:{title:'OK',subtitle}})),null);
+ const app=fs.readFileSync('src/main.tsx','utf8');
+ const ui=fs.readFileSync('src/LauncherTheme.tsx','utf8');
+ assert.match(app,/<h1>\{theme\.copy\.title\}<\/h1><p>\{theme\.copy\.subtitle\}<\/p>/);
+ assert.doesNotMatch(app,/dangerouslySetInnerHTML/);
+ assert.match(ui,/await verifyImage\(next\.image,true\)[\s\S]*?setOfficialTheme\(next\)/);
+ assert.match(ui,/localStorage\.setItem\(OFFICIAL_CACHE_KEY,JSON\.stringify\(next\)\)/);
+ assert.match(ui,/setOfficialTheme\(null\)/);
 });

@@ -46,6 +46,7 @@ body{overflow:hidden}
 .portal-hero-emblem img{width:100%;height:100%;object-fit:contain}
 .portal-hero h1{font:400 clamp(38px,4.7vw,68px)/1.01 Georgia,'Times New Roman',serif;color:#f3e7d4;text-wrap:balance;letter-spacing:-.025em;margin:0}
 .portal-hero p{margin:0;color:#e2d6c6;font-size:15px;line-height:1.55}
+.portal-hero h1,.portal-hero p{white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
 .portal-hero .hero-actions{margin-top:5px}
 .portal-hero-link{display:inline-flex;align-items:center;gap:9px;background:#20191ae8;border:1px solid #87645a;color:#eee7db;font-size:13px;padding:10px 14px;font-weight:600}
 .portal-hero-link:hover{border-color:var(--portal-gold);color:var(--portal-gold)}
