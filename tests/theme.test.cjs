@@ -64,7 +64,8 @@ test('official captions are editable and custom mode always uses the default mot
  const copy={title:'Les fêtes de Ravel',subtitle:'Découvrez les aventures de la saison.'};
  const pair={image:remote,copy};
  const bundled=JSON.parse(fs.readFileSync('public/ravel-theme.json','utf8'));
- assert.deepEqual(bundled,model.DEFAULT_HERO_COPY);
+ assert.ok(model.readHeroCopy(bundled));
+ assert.deepEqual(model.DEFAULT_HERO_COPY,{title:'Votre aventure\ncontinue.',subtitle:'Le Codex raconte le monde.\nLe launcher vous y emmène.'});
  assert.deepEqual(model.readOfficialTheme(JSON.stringify(pair)),pair);
  assert.deepEqual(model.activeHeroCopy('official',pair),copy);
  assert.deepEqual(model.activeHeroCopy('custom',pair),model.DEFAULT_HERO_COPY);

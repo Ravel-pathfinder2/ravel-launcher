@@ -1,4 +1,5 @@
 import React from 'react';
+import {MediaSettings,type LauncherMedia} from './LauncherMedia';
 import {MODE_KEY,CUSTOM_KEY,OFFICIAL_CACHE_KEY,OFFICIAL_REFRESH_MS,BUNDLED_WALLPAPER,activeWallpaper,activeHeroCopy,customData,readOfficialTheme,readThemeMode,type ThemeMode} from './themeModel';
 const read=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}};
 async function verifyImage(source:string,limit=false){
@@ -7,6 +8,7 @@ async function verifyImage(source:string,limit=false){
  await image.decode();
  if(!image.naturalWidth||!image.naturalHeight||(limit&&(image.naturalWidth>2560||image.naturalHeight>1440)))throw Error('Image invalide');
 }
+type MediaSettingsModel={media:LauncherMedia;retained:boolean;closing:boolean;onClose:()=>void};
 export function useLauncherTheme(fetchOfficial:()=>Promise<string>,enabled:boolean){
  const [custom,setCustom]=React.useState(()=>{const value=read(CUSTOM_KEY);return customData(value)?value:''});
  const [mode,setMode]=React.useState<ThemeMode>(()=>readThemeMode(read(MODE_KEY),read(CUSTOM_KEY)));
@@ -80,16 +82,16 @@ export function useLauncherTheme(fetchOfficial:()=>Promise<string>,enabled:boole
  }
  const source=React.useMemo(()=>activeWallpaper(mode,custom,official),[mode,custom,official]);
  const copy=activeHeroCopy(mode,officialTheme);
- return {mode,custom,official,source,copy,state,error,saving,changeMode,chooseCustom,clearCustom,refresh:()=>refreshRef.current(),rejectWallpaper};
+ return {mode,custom,official,source,copy,state,error,saving,mediaSettings:undefined as MediaSettingsModel|undefined,changeMode,chooseCustom,clearCustom,refresh:()=>refreshRef.current(),rejectWallpaper};
 }
 export function ThemeSettings({theme}:{theme:ReturnType<typeof useLauncherTheme>}){
- return <div className="wallpaper-settings">
+ return <><div className="wallpaper-settings">
   <h2>Thème du launcher</h2>
   <label>Choisir le thème<select value={theme.mode} onChange={e=>theme.changeMode(e.target.value as ThemeMode)}><option value="official">Ravel officiel</option><option value="custom">Personnalisé</option></select></label>
   {theme.mode==='official'?<>
-   <p>Le fond et le texte Ravel sont actualisés par l’administration. Une copie locale ou le thème intégré prend le relais hors connexion.</p>
+   <p>Le fond, son animation éventuelle et le texte Ravel sont actualisés par l’administration. Une copie locale ou le thème intégré prend le relais hors connexion.</p>
    <img className="wallpaper-preview" src={theme.official||BUNDLED_WALLPAPER} alt="Aperçu du thème officiel" onError={()=>theme.rejectWallpaper(theme.official)}/>
-   <button onClick={theme.refresh} disabled={theme.state==='loading'}>{theme.state==='loading'?'Actualisation…':'Actualiser le thème officiel'}</button>
+   <button onClick={()=>{theme.refresh();theme.mediaSettings?.media.refresh()}} disabled={theme.state==='loading'}>{theme.state==='loading'?'Actualisation…':'Actualiser le thème officiel'}</button>
    <p role="status">{theme.state==='ready'?'Thème officiel actualisé.':theme.state==='offline'?'Source indisponible ; thème local conservé.':''}</p>
   </>:<>
    <p>Votre image reste sur cet appareil. Le motto par défaut du launcher s’affiche ; vous pouvez revenir au thème officiel sans supprimer votre image.</p>
@@ -99,5 +101,5 @@ export function ThemeSettings({theme}:{theme:ReturnType<typeof useLauncherTheme>
    <button onClick={theme.clearCustom} disabled={!theme.custom||theme.saving}>Supprimer le fond personnalisé</button>
   </>}
   {theme.error&&<p role="alert" className="server-error">{theme.error}</p>}
- </div>;
+ </div>{theme.mediaSettings&&<MediaSettings {...theme.mediaSettings}/>}</>;
 }

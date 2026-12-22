@@ -41,6 +41,8 @@ body{overflow:hidden}
 .portal-hero .hero-art{background:#181a1b url('/ravel-portal.webp') center 53% / cover no-repeat;opacity:1}
 .portal-hero .hero-art:after,.portal-hero .hero-art:has(.hero-wallpaper):after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,10,11,.96) 0%,rgba(12,12,13,.83) 28%,rgba(14,15,15,.41) 57%,rgba(14,15,15,.05) 100%),linear-gradient(0deg,#0e0f0f38,transparent 58%);pointer-events:none}
 .portal-hero .hero-wallpaper{opacity:1;object-position:center}
+.portal-hero .hero-motion{pointer-events:none}
+.music-volume{display:grid;gap:8px;margin:12px 0}.music-volume>span{display:flex;justify-content:space-between}.music-volume input{width:100%;accent-color:var(--portal-gold)}
 .portal-hero .hero-content{max-width:620px;display:grid;justify-items:start;gap:10px}
 .portal-hero-emblem{width:42px;height:42px}
 .portal-hero-emblem img{width:100%;height:100%;object-fit:contain}

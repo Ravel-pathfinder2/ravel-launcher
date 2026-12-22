@@ -20,6 +20,7 @@ import {presenceActivity, type PresenceActivity, type PresenceStatus} from './pr
 import {ConnectedWelcome} from './ConnectedWelcome';
 import {WELCOME_KEY, readWelcomeChoice, welcomeStage, type WelcomeChoice} from './welcomeModel';
 import {ThemeSettings,useLauncherTheme} from './LauncherTheme';
+import {useLauncherMedia} from './LauncherMedia';
 import {BUNDLED_WALLPAPER} from './themeModel';
 import {type Server, DEFAULT_CODEX, readPersonal, allServers, normalizeServerUrl} from './defaults';
 declare global { interface Window { ravel:{fetchOfficialTheme:()=>Promise<string>;fetchMaintenance:()=>Promise<string>;presenceSync:(activity:PresenceActivity|null,retry:boolean)=>Promise<PresenceStatus>;discordLogin:()=>Promise<DiscordProfile>;discordStatus:()=>Promise<DiscordProfile|null>;discordLogout:()=>Promise<{revoked:boolean}>;discordCancel:()=>Promise<void>;checkUpdates:()=>Promise<UpdateOffer|null>;installUpdate:(version:string)=>Promise<void>;serverAvailability?:(url:string)=>Promise<'responding'|'http-error'|'unreachable'>;openServer:(url:string)=>Promise<void>;toggleFullscreen:()=>Promise<void>;setImmersive:(enabled:boolean)=>Promise<void>;closeServer:()=>Promise<void>;reloadServer:()=>Promise<void>;navigateView:(direction:'back'|'forward')=>Promise<void>;saveAccess:(data:{identifier:string;key:string})=>Promise<void>;accessStatus:()=>Promise<{available:boolean;saved:boolean}>;clearAccess:()=>Promise<void>;clearSession:(scope:'codex'|'foundry')=>Promise<void>;openCodex:(url:string)=>Promise<void>;openResource:(url:string)=>Promise<void>} } }
@@ -66,6 +67,7 @@ function AccessSettings(){
 }
 function App(){
  const [game,setGame]=useState<(Server&{codex?:boolean})|null>(null);
+ const [foundryRetained,setFoundryRetained]=useState(false);
  const motion=useLauncherMotion();
  const [introPending,setIntroPending]=useState(true);
  const finishIntro=React.useCallback(()=>setIntroPending(false),[]);
@@ -122,16 +124,17 @@ function App(){
  }
 
  async function startGame(s:Server&{codex?:boolean}){
-  const pending=operations.current.open(()=>s.codex?window.ravel.openCodex(s.url):window.ravel.openServer(s.url));
+  const pending=operations.current.open(()=>{media.pauseForSession();return s.codex?window.ravel.openCodex(s.url):window.ravel.openServer(s.url)});
   if(!pending)return;
+  media.pauseForSession();
   const current=++request.current;
   resetToolbar();setGame(s);setGameError('');setGameResourceError('');setBusy(true);
-  try{await pending}
+  try{await pending;if(current===request.current)setFoundryRetained(!s.codex)}
   catch{if(current===request.current)setGameError('Impossible d’ouvrir la vue intégrée. Vérifiez votre connexion, puis réessayez.')}
   finally{if(current===request.current)setBusy(false)}
  }
  async function leaveGame(target?:Page){
-  const pending=operations.current.close(()=>window.ravel.closeServer());
+  const pending=operations.current.close(async()=>{setFoundryRetained(await window.ravelMedia.closeSession())});
   if(!pending)return false;
   request.current++;setClosing(true);setBusy(true);setGameResourceError('');
   try{
@@ -142,6 +145,14 @@ function App(){
   }catch{setGameResourceError('Impossible de fermer la session. Réessayez.');return false}
   finally{setClosing(false);setBusy(false)}
  }
+ async function closeRetainedTable(){
+  if(!foundryRetained||game||!window.confirm('Fermer la table Foundry conservée ? Vous serez déconnecté de cette vue, sans effacer vos accès.'))return;
+  const pending=operations.current.close(async()=>{setFoundryRetained(await window.ravelMedia.closeSession(true))});
+  if(!pending)return;
+  setClosing(true);setError('');
+  try{await pending}catch{setError('Impossible de fermer la table conservée. Réessayez.')}
+  finally{setClosing(false)}
+ }
  React.useEffect(()=>{
   if(!game)return;
   function shortcut(e:KeyboardEvent){
@@ -151,7 +162,7 @@ function App(){
   return ()=>window.removeEventListener('keydown',shortcut);
  },[game,busy,gameError]);
  const [sessionBusy,setSessionBusy]=useState(false),[sessionNotice,setSessionNotice]=useState('');
- async function clearSession(scope:'codex'|'foundry'){if(!window.confirm('Effacer les données web locales de '+(scope==='codex'?'Codex':'tous les serveurs Foundry')+' ? Vous devrez vous reconnecter.'))return;setSessionBusy(true);setSessionNotice('');try{await window.ravel.clearSession(scope);setSessionNotice('Demande d’effacement des données locales terminée.')}catch{setSessionNotice('Impossible d’effacer complètement la session.')}finally{setSessionBusy(false)}}
+ async function clearSession(scope:'codex'|'foundry'){if(!window.confirm('Effacer les données web locales de '+(scope==='codex'?'Codex':'tous les serveurs Foundry')+' ? Vous devrez vous reconnecter.'))return;setSessionBusy(true);setSessionNotice('');try{await window.ravel.clearSession(scope);setFoundryRetained(false);setSessionNotice('Demande d’effacement des données locales terminée.')}catch{setSessionNotice('Impossible d’effacer complètement la session.')}finally{setSessionBusy(false)}}
  const [page,setPage]=useState<Page>('Accueil');
  const [welcomeChoice,setWelcomeChoice]=useState<WelcomeChoice|null>(()=>{try{return readWelcomeChoice(localStorage.getItem(WELCOME_KEY))}catch{return null}});
  const discordAccount=useDiscordAccount(!game);
@@ -160,6 +171,9 @@ function App(){
  const update=useLauncherUpdate(welcome==='portal'&&!showIntro&&!game,window.ravel.checkUpdates,window.ravel.installUpdate);
  const maintenance=useMaintenanceNotices(window.ravel.fetchMaintenance,welcome==='portal'&&!showIntro&&!game);
  const presencePreference=usePresencePreference();
+ const media=useLauncherMedia(!game&&!foundryRetained&&!closing&&!sessionBusy,motion.enabled&&theme.mode==='official',window.ravelMedia.fetchManifest,window.ravelMedia.fetchAsset);
+ // The hook returns a fresh presentation model each render.
+ theme.mediaSettings={media,retained:foundryRetained,closing,onClose:()=>void closeRetainedTable()};
  const presence=useDiscordPresence(presenceActivity(presencePreference.enabled,welcome==='portal'&&!showIntro,game?(game.codex?'codex':'table'):null,!busy&&!closing&&!gameError));
  const [welcomeCodexOpened,setWelcomeCodexOpened]=useState(false);
  const mainRef=React.useRef<HTMLElement>(null);
@@ -284,7 +298,7 @@ function App(){
   {update.state.kind==='available'&&page!=='Paramètres'&&<div className="server-actions update-result" role="status"><span>{update.installing?'Installation en cours…':'Ravel Launcher v'+update.state.offer.version+' disponible'}</span><button type="button" onClick={()=>showPage('Paramètres')}>Mises à jour</button></div>}
   {error&&<p role="alert" className="server-error portal-error">{error}</p>}<div key={page} className={motion.enabled?'page-enter':undefined}>
   {page==='Accueil'?<>
-   <section className="hero portal-hero"><div className="hero-art" aria-hidden="true">{theme.source!==BUNDLED_WALLPAPER&&<img className="hero-wallpaper" src={theme.source} alt="" onError={()=>theme.rejectWallpaper(theme.source)}/>}</div>{motion.enabled&&<Embers/>}
+   <section className="hero portal-hero"><div className="hero-art" aria-hidden="true">{theme.source!==BUNDLED_WALLPAPER&&<img className="hero-wallpaper" src={theme.source} alt="" onError={()=>theme.rejectWallpaper(theme.source)}/>}{media.video&&!showIntro&&<video className="hero-wallpaper hero-motion" src={media.video} poster={theme.source} muted autoPlay loop playsInline preload="metadata" onError={media.rejectVideo}/>}</div>{motion.enabled&&<Embers/>}
     <div className="hero-content"><div className="portal-hero-emblem"><img src="./ravel-shield.ico" alt=""/></div><h1>{theme.copy.title}</h1><p>{theme.copy.subtitle}</p><div className="hero-actions"><button className="portal-hero-link" onClick={()=>showPage('Aventures')}>Explorer les aventures <PortalIcon name="arrow"/></button></div></div>
    </section>
    <PortalHomeSections onPage={showPage} onOpen={link=>void openPortalLink(link)} {...codexAccess}/>

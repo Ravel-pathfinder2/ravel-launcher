@@ -36,7 +36,10 @@ test('unsupported or missing probes never report stale status as current',()=>{
 test('recovery waits for pending creation, and offers explicit retry or status access',()=>{
  const app=fs.readFileSync('src/main.tsx','utf8');
  const game=fs.readFileSync('src/GameOpening.tsx','utf8');
- assert.match(app,/operations\.current\.close\(\(\)=>window\.ravel\.closeServer\(\)\)/);
+ // Preserve serialization through ViewOperations and use the native retained-table result.
+ assert.match(app,/operations\.current\.close\(async\(\)=>\{setFoundryRetained\(await window\.ravelMedia\.closeSession\(\)\)\}\)/);
+ const bridge=fs.readFileSync('src/tauri-entry.ts','utf8');
+ assert.match(bridge,/closeSession:\(terminate=false\)=>invoke<boolean>\('close_view',\{terminate\}\)/);
  assert.match(app,/onStatus=\{\(\)=>void leaveGame\('Statut'\)\}/);
  assert.match(app,/animated=\{motion\.enabled\}/);
  assert.match(game,/onClick=\{onRetry\}/);

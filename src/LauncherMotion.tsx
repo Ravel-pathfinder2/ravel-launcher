@@ -2,7 +2,7 @@ import React from 'react';
 
 const MOTION_KEY = 'ravel.motion';
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-const INTRO_DURATION_MS = 1550;
+const INTRO_DURATION_MS = 3000;
 
 function systemReducedMotion() {
   return window.matchMedia(REDUCED_MOTION).matches;

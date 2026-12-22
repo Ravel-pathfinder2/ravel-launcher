@@ -28,5 +28,13 @@ Object.assign(window,{
   clearSession:(scope:'codex'|'foundry')=>invoke<void>('clear_session',{scope})
  }
 });
+// The local media surface reuses the same guarded native close command.
+Object.assign(window,{
+ ravelMedia:{
+  fetchManifest:()=>invoke<import('./mediaModel').MediaManifest>('fetch_theme_media_manifest'),
+  fetchAsset:(kind:import('./mediaModel').MediaKind,revision:string)=>invoke<ArrayBuffer|number[]>('fetch_theme_media',{kind,revision}),
+  closeSession:(terminate=false)=>invoke<boolean>('close_view',{terminate})
+ }
+});
 void import('./main');
 
