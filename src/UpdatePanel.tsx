@@ -98,5 +98,6 @@ export default function UpdatePanel({ update, openReleasePage }: {
     {installError && <p className="server-error" role="alert">{installError}</p>}
     {browserError && <p className="server-error" role="alert">Impossible d’ouvrir le navigateur.</p>}
     <p className="update-note">Recherche au démarrage puis toutes les six heures dans le portail. Installation signée uniquement après votre confirmation, hors de toute session intégrée.</p>
+    <p className="update-note">Les changements de bannière, de texte et de musique sont actualisés séparément, sans changer la version du launcher. Voir Apparence → Thème du launcher.</p>
   </section>;
 }

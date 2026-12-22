@@ -172,13 +172,14 @@ export function useLauncherMedia(active:boolean,animated:boolean,fetchManifest:(
  }
  const video=motion.source&&motion.source!==badVideo?motion.source:'';
  return {preference,changePreference,pauseForSession,retryMusic,refresh:()=>{sound.retry();motion.retry();refreshRef.current()},video,rejectVideo:()=>setBadVideo(motion.source),
-  musicConfigured:!!manifest.music,blocked:blocked&&allowed,unavailable:sound.failed||decodeError,active};
+  musicConfigured:!!manifest.music,musicRevision:manifest.music,blocked:blocked&&allowed,unavailable:sound.failed||decodeError,active};
 }
 export type LauncherMedia=ReturnType<typeof useLauncherMedia>;
 
 export function MediaSettings({media,retained,onClose,closing}:{media:LauncherMedia;retained:boolean;onClose:()=>void;closing:boolean}){
  return <section className="portal-settings-group">
   <h2>Ambiance sonore</h2>
+  {media.musicRevision&&<p className="portal-inline-note">Révision officielle de la musique : {media.musicRevision}</p>}
   <label className="setting-row"><span>Musique du launcher</span><input type="checkbox" checked={media.preference.enabled} onChange={e=>media.changePreference({...media.preference,enabled:e.target.checked})}/></label>
   <label className="music-volume"><span>Volume de la musique <strong>{media.preference.volume} %</strong></span><input type="range" min="0" max="100" step="1" value={media.preference.volume} onChange={e=>media.changePreference({...media.preference,volume:Number(e.target.value)})}/></label>
   {retained?<><p role="status">Musique suspendue : une table Foundry est encore ouverte en arrière-plan.</p><button disabled={closing} onClick={onClose}>Fermer la table conservée</button></>:media.blocked?<><p role="status">Le moteur web demande une interaction pour démarrer la musique.</p><button onClick={media.retryMusic}>Démarrer la musique</button></>:media.unavailable?<p role="status">Musique indisponible ; le launcher reste utilisable sans son.</p>:!media.musicConfigured?<p>Aucune musique officielle n'est actuellement configurée.</p>:null}

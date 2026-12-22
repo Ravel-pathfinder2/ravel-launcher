@@ -289,9 +289,9 @@ function App(){
  </div>;
  return <>{showIntro&&<StartupReveal onDone={finishIntro}/>}<div inert={showIntro} className={'shell portal-shell'+(compact?' compact':'')}>
  <aside className="portal-sidebar">
-  <button className="portal-brand" onClick={()=>showPage('Accueil')} aria-label="Ravel Launcher — accueil"><img src="./ravel-shield.ico" alt=""/><span><strong>RAVEL</strong><small>LAUNCHER</small></span></button>
-  <nav aria-label="Navigation principale">{pages.map(p=><button key={p} aria-label={p==='Statut'?'Ravel Status':p} aria-current={page===p?'page':undefined} onClick={()=>showPage(p)}><PortalIcon name={PAGE_ICONS[p]}/><span>{p==='Statut'?'Ravel Status':p}</span></button>)}</nav>
-  <div className="portal-sidebar-bottom"><PortalVersion/><button onClick={()=>showPage('Profil')} className="portal-local" title={discordAccount.state.profile?.name||'Profil local'}>{discordAccount.state.profile?.avatar?<img className="portal-account-avatar" src={discordAccount.state.profile.avatar} alt=""/>:<PortalIcon name="user"/>}<span>{discordAccount.state.profile?.name||'Profil local'}</span></button></div>
+  <button className="portal-brand" onClick={()=>showPage('Accueil')} aria-label="Ravel Launcher — accueil" title="Ravel Launcher — accueil"><img src="./ravel-shield.ico" alt=""/><span><strong>RAVEL</strong><small>LAUNCHER</small></span></button>
+  <nav aria-label="Navigation principale">{pages.map(p=><button key={p} aria-label={p==='Statut'?'Ravel Status':p} title={p==='Statut'?'Ravel Status':p} aria-current={page===p?'page':undefined} onClick={()=>showPage(p)}><PortalIcon name={PAGE_ICONS[p]}/><span>{p==='Statut'?'Ravel Status':p}</span></button>)}</nav>
+  <div className="portal-sidebar-bottom"><PortalVersion/><button onClick={()=>showPage('Profil')} className="portal-local" aria-label={discordAccount.state.profile?.name||'Profil local'} title={discordAccount.state.profile?.name||'Profil local'}>{discordAccount.state.profile?.avatar?<img className="portal-account-avatar" src={discordAccount.state.profile.avatar} alt=""/>:<PortalIcon name="user"/>}<span>{discordAccount.state.profile?.name||'Profil local'}</span></button></div>
  </aside>
  <main ref={mainRef} className="portal-main">
   <header className="portal-topbar"><span className="portal-breadcrumb"><span>Ravel</span><span aria-hidden="true">/</span><strong>{page==='Statut'?'Ravel Status':page}</strong></span><button className="portal-top-settings" aria-label="Paramètres du launcher" onClick={()=>showPage('Paramètres')}><PortalIcon name="settings"/></button></header>

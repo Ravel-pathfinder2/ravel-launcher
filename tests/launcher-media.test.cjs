@@ -74,3 +74,14 @@ test('animated backgrounds are muted, opt-out and accessible; intro lasts three 
  assert.match(media,/BUNDLED_SOURCE/);
  assert.match(read('vite.tauri.config.ts'),/__RAVEL_BUNDLED_MEDIA__/);
 });
+
+
+test('official music revision is visible in the wired appearance settings, not a software update',()=>{
+ const app=read('src/main.tsx'),theme=read('src/LauncherTheme.tsx'),media=read('src/LauncherMedia.tsx'),updates=read('src/UpdatePanel.tsx');
+ assert.match(app,/theme\.mediaSettings=\{media,retained:foundryRetained/);
+ assert.match(theme,/theme\.mediaSettings\?\.media\.refresh\(\)/);
+ assert.match(theme,/<MediaSettings \{\.\.\.theme\.mediaSettings\}\/>/);
+ assert.match(media,/musicRevision:manifest\.music/);
+ assert.match(media,/Révision officielle de la musique : \{media\.musicRevision\}/);
+ assert.match(updates,/actualisés séparément, sans changer la version du launcher/);
+});
