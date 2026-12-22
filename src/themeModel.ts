@@ -24,3 +24,33 @@ export function activeWallpaper(mode:ThemeMode,custom:unknown,official:unknown):
  if(mode==='custom'&&customData(custom))return custom;
  return officialData(official)?official:BUNDLED_WALLPAPER;
 }
+
+export type HeroCopy={title:string;subtitle:string};
+export type OfficialTheme={image:string;copy:HeroCopy};
+export const DEFAULT_HERO_COPY:HeroCopy={
+ title:'Votre aventure\ncontinue.',
+ subtitle:'Le Codex raconte le monde.\nLe launcher vous y emmène.'
+};
+function validCopyText(value:unknown,max:number):value is string{
+ return typeof value==='string'&&value.trim().length>0&&Array.from(value).length<=max
+  &&value.split('\n').length<=2&&!/[\x00-\x09\x0b-\x1f\x7f-\x9f]/.test(value);
+}
+export function readHeroCopy(value:unknown):HeroCopy|null{
+ if(!value||typeof value!=='object')return null;
+ const {title,subtitle}=value as Record<string,unknown>;
+ return validCopyText(title,60)&&validCopyText(subtitle,160)?{title,subtitle}:null;
+}
+// Migrate the original wallpaper-only cache without losing the verified offline image.
+export function readOfficialTheme(value:unknown):OfficialTheme|null{
+ if(typeof value!=='string'||value.length>MAX_OFFICIAL_DATA+4096)return null;
+ if(officialData(value))return {image:value,copy:DEFAULT_HERO_COPY};
+ try{
+  const payload=JSON.parse(value);
+  if(!payload||!officialData(payload.image))return null;
+  const copy=readHeroCopy(payload.copy);
+  return copy?{image:payload.image,copy}:null;
+ }catch{return null}
+}
+export function activeHeroCopy(mode:ThemeMode,official:OfficialTheme|null):HeroCopy{
+ return mode==='official'&&official?official.copy:DEFAULT_HERO_COPY;
+}
