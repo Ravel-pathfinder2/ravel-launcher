@@ -133,3 +133,11 @@ test('signed updater artifacts are generated only by the validated tag packaging
  assert.match(native,/inputs\.sign_updates == true && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
  assert.equal(JSON.parse(read('src-tauri/tauri.updater.conf.json')).bundle.createUpdaterArtifacts,true);
 });
+
+test('Unix packaging always supplies a non-empty configuration array (macOS Bash 3.2 nounset)',()=>{
+ const script=read('scripts/package-tauri-unix.sh');
+ assert.match(script,/config_args=\(--config src-tauri\/tauri\.unix-bundle\.conf\.json\)/);
+ assert.match(script,/config_args\+=\(--config src-tauri\/tauri\.updater\.conf\.json\)/);
+ assert.match(script,/"\$\{config_args\[@\]\}" --bundles "\$bundle" --target "\$target"/);
+ assert.doesNotMatch(script,/extra_config=\(\)/);
+});

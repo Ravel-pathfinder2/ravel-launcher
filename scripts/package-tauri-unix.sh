@@ -20,19 +20,21 @@ mkdir -p release src-tauri/target/ravel-icons
 cli=(npm exec --yes --package=@tauri-apps/cli@2.13.1 -- tauri)
 "${cli[@]}" icon --output src-tauri/target/ravel-icons src-tauri/icons/icon.png
 npm run tauri:ui
-extra_config=()
+# Always keep this array non-empty: macOS ships Bash 3.2, which rejects
+# expansion of an empty array under set -u even when the array was initialized.
+config_args=(--config src-tauri/tauri.unix-bundle.conf.json)
 if [[ "${RAVEL_SIGN_UPDATES:-false}" = true ]]; then
   node -e "if (!require('./src-tauri/tauri.conf.json').plugins.updater.pubkey.trim()) process.exit(1)"
   [[ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]] || { echo 'Signing secret missing' >&2; exit 1; }
-  extra_config=(--config src-tauri/tauri.updater.conf.json)
+  config_args+=(--config src-tauri/tauri.updater.conf.json)
 fi
 # Avoid selecting a stale candidate after a local rebuild.
 stale=("$bundle_dir"/*."$extension" "$bundle_dir"/*."$extension".sig "$out/bundle/macos"/*.app.tar.gz "$out/bundle/macos"/*.app.tar.gz.sig)
 if (( ${#stale[@]} )); then rm -f -- "${stale[@]}"; fi
 if [[ "${RAVEL_SIGN_UPDATES:-false}" = true && "$os" = macos ]]; then
-  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build --config src-tauri/tauri.unix-bundle.conf.json "${extra_config[@]}" --bundles app,dmg --target "$target"
+  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build "${config_args[@]}" --bundles app,dmg --target "$target"
 else
-  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build --config src-tauri/tauri.unix-bundle.conf.json "${extra_config[@]}" --bundles "$bundle" --target "$target"
+  APPIMAGE_EXTRACT_AND_RUN=1 "${cli[@]}" build "${config_args[@]}" --bundles "$bundle" --target "$target"
 fi
 candidates=("$bundle_dir"/*."$extension")
 (( ${#candidates[@]} == 1 )) && [[ -s "${candidates[0]}" ]] || { echo 'Expected exactly one non-empty native package' >&2; exit 1; }
