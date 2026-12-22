@@ -91,3 +91,13 @@ test('economy links are consolidated and community help opens the official Disco
  assert.match(help.description,/#aide-et-support/);
  assert.ok(PORTAL_PAGES.includes('Ressources'));
 });
+
+
+test('compact navigation shows only icons and retains accessible page names and hover labels',()=>{
+ const main=fs.readFileSync('src/main.tsx','utf8'),css=fs.readFileSync('src/portal.css','utf8');
+ assert.match(css,/\.portal-shell\.compact\{--portal-sidebar:64px\}/);
+ assert.match(css,/\.portal-shell\.compact \.portal-sidebar nav button>span[^{}]*\{display:none\}/);
+ assert.match(css,/\.portal-shell\.compact \.portal-sidebar nav button\{justify-content:center/);
+ assert.doesNotMatch(css,/\.portal-shell\.compact\{--portal-sidebar:1[0-9]{2}px\}/);
+ assert.match(main,/aria-label=\{p==='Statut'\?'Ravel Status':p\} title=\{p==='Statut'\?'Ravel Status':p\}/);
+});

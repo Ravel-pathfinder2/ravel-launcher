@@ -81,7 +81,7 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 - Deux thèmes : **Ravel officiel** (fond et texte administrés depuis le dépôt, actualisés automatiquement avec secours local) et **Personnalisé** (image locale du joueur et motto par défaut). La palette Ravel reste identique. [Guide d'administration du thème et des médias](docs/launcher-themes.md).
 - Braises discrètes, transitions de navigation de 210 ms, lueur au survol du bouton Jouer.
-- Intro du logo d’environ trois secondes, skippable ; animations désactivables et réduction des animations du système respectée. Fond MP4 officiel facultatif, musique MP3 (volume initial 25 %, panneau de réglages à raccorder), coupure automatique pendant les sessions intégrées, même si une table Foundry est masquée. Les médias sont administrés depuis le dépôt, sans infrastructure supplémentaire.
+- Intro du logo d’environ trois secondes, skippable ; animations désactivables et réduction des animations du système respectée. Fond MP4 officiel facultatif, musique MP3 (volume initial 25 %, interrupteur et volume dans Apparence), coupure automatique pendant les sessions intégrées, même si une table Foundry est masquée. Les médias sont administrés depuis le dépôt, sans infrastructure supplémentaire.
 - Aucun effet décoratif dans la vue distante de Foundry ou du Codex.
 
 ### Administrer la bannière et la musique
@@ -95,7 +95,7 @@ Les ressources officielles se déposent dans [`public/` sur `dev`](https://githu
 | Musique | `public/ravel-portal-music.mp3` | MP3 stéréo, 96–128 kbit/s conseillés ; 5 Mio |
 | Texte et activation des médias | [`public/ravel-theme.json`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-theme.json) | JSON UTF-8 ; renseigner une nouvelle révision `music`/`motion` pour activer ou remplacer le média, `null` pour désactiver |
 
-Le changement est diffusé automatiquement aux clients compatibles à la prochaine actualisation, sans réinstallation. Voir le [mode d'emploi complet, avec exemple de JSON](docs/launcher-themes.md).
+Le changement est diffusé automatiquement aux clients compatibles à la prochaine actualisation, sans réinstallation ni changement de version logicielle. La musique doit être activée dans le JSON : le dépôt du MP3 seul ne suffit pas. Le mode Navigation compacte affiche uniquement les icônes de la barre latérale, avec intitulés au survol. Voir le [mode d'emploi complet, avec exemple de JSON](docs/launcher-themes.md).
 
 ### Ravel Connected et confidentialité
 
