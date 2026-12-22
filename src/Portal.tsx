@@ -1,6 +1,6 @@
 import React from 'react';
 import {type Server} from './defaults';
-import {type PortalPage, type PortalLink, type CodexMode, PORTAL_SECTIONS, gameServers} from './portalModel';
+import {type PortalPage, type PortalLink, type CodexMode, PORTAL_SECTIONS, CODEX_PERSONAL_LINKS, gameServers} from './portalModel';
 import {ServiceBadge, type useRavelStatus} from './RavelStatus';
 import {LAUNCHER_VERSION} from './diagnostics';
 
@@ -52,9 +52,19 @@ const descriptions:Partial<Record<PortalPage,string>>={
   Communauté:'Retrouvez les espaces de la communauté Ravel.',
 };
 
-export function PortalDirectory({page,onOpen,customCodex,codexMode}:{page:PortalPage;onOpen:(link:PortalLink)=>void;customCodex:boolean;codexMode:CodexMode}){
+type CodexAccessProps={codexMode:CodexMode;onConnect?:()=>void;accountBusy:boolean;accountNotice:string};
+function CodexAccess({codexMode,onConnect,accountBusy,accountNotice}:CodexAccessProps){
+  return <div className="portal-codex-access">
+    <div><strong>{codexMode==='browser'?'Codex · Navigateur':'Codex · Vue intégrée'}</strong><p>{codexMode==='browser'?'Le navigateur réutilise la session Codex si elle est encore valide.':'La vue intégrée dispose d’une session indépendante du navigateur.'}</p></div>
+    {onConnect&&<button disabled={accountBusy} onClick={onConnect}><PortalIcon name="external"/> Connexion Codex</button>}
+    {accountNotice&&<p role="status" className="portal-codex-notice">{accountNotice}</p>}
+  </div>;
+}
+export function PortalDirectory({page,onOpen,customCodex,...access}:{page:PortalPage;onOpen:(link:PortalLink)=>void;customCodex:boolean}&CodexAccessProps){
+  const {codexMode}=access;
   return <section className="portal-directory">
     <div className="portal-page-heading"><h1>{page}</h1><p>{descriptions[page]}</p></div>
+    {page!=='Communauté'&&<CodexAccess {...access}/>}
     {customCodex&&<p className="portal-inline-note">Adresse Codex personnalisée : les raccourcis ouvrent son point d’entrée configuré.</p>}
     {PORTAL_SECTIONS[page]?.map(section=><section className="portal-directory-section" key={section.title}><h2>{section.title}</h2><div className="portal-directory-list">
       {section.links.map(link=><button key={link.title} className="portal-link-row" onClick={()=>onOpen(link)}><span className="portal-link-icon"><PortalIcon name={link.icon}/></span><span className="portal-link-text"><strong>{link.title}</strong><span>{link.description}</span></span><span className="portal-link-end"><PortalIcon name={link.external||codexMode==='browser'?'external':'arrow'}/><span className="sr-only">{link.external||codexMode==='browser'?'Navigateur externe':'Vue Codex'}</span></span></button>)}
@@ -63,14 +73,15 @@ export function PortalDirectory({page,onOpen,customCodex,codexMode}:{page:Portal
   </section>;
 }
 
-export function PortalHomeSections({onPage,onOpen}:{onPage:(page:PortalPage)=>void;onOpen:(link:PortalLink)=>void}){
+export function PortalHomeSections({onPage,onOpen,...access}:{onPage:(page:PortalPage)=>void;onOpen:(link:PortalLink)=>void}&CodexAccessProps){
+  const {codexMode}=access;
   return <>
     <div className="portal-home-grid">
       <section className="portal-feature"><div className="portal-feature-header"><PortalIcon name="calendar"/><span>Aventures</span></div><h2>Préparez votre prochaine quête.</h2><p>Consultez le calendrier, les quêtes de la communauté et vos propres aventures.</p><button className="portal-text-link" onClick={()=>onOpen({title:'Calendrier',description:'',icon:'calendar',route:'quete/calendrier'})}>Voir le calendrier <PortalIcon name="arrow"/></button><button className="portal-text-link secondary" onClick={()=>onPage('Aventures')}>Toutes les aventures <PortalIcon name="arrow"/></button></section>
       <section className="portal-feature portal-news"><div className="portal-feature-header"><PortalIcon name="globe"/><span>Communauté Ravel</span></div><h2>Le monde continue de vivre.</h2><p>Actualités, univers et annonces communautaires sur le site officiel.</p><button className="portal-text-link" onClick={()=>onOpen({title:'Site officiel',description:'',icon:'globe',external:'https://www.ravel.pathfinder2.fr/'})}>Actualités Ravel <PortalIcon name="external"/></button><button className="portal-text-link secondary" onClick={()=>onPage('Communauté')}>La communauté <PortalIcon name="arrow"/></button></section>
     </div>
-    <section className="portal-quick"><div className="portal-section-title"><h2>Accès rapides</h2></div><div className="portal-quick-list">
-      {(['Personnages','Codex','Ressources','Statut'] as PortalPage[]).map(page=><button key={page} className="portal-quick-link" onClick={()=>onPage(page)}><PortalIcon name={PAGE_ICONS[page]}/><span>{page==='Statut'?'Ravel Status':page}</span><PortalIcon name="arrow"/></button>)}
+    <section className="portal-quick"><div className="portal-section-title"><h2>Mon espace Codex</h2></div><CodexAccess {...access}/><div className="portal-quick-list">
+      {CODEX_PERSONAL_LINKS.map(link=><button key={link.title} className="portal-quick-link" title={link.description} onClick={()=>onOpen(link)}><PortalIcon name={link.icon}/><span>{link.title}</span><PortalIcon name={codexMode==='browser'?'external':'arrow'}/></button>)}
     </div></section>
   </>;
 }

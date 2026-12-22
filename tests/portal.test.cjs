@@ -8,7 +8,7 @@ function load(path,resolve=()=>{throw Error('Unexpected import')}) {
  new Function('exports','require',js)(result,resolve);return result;
 }
 const defaults=load('src/defaults.ts');
-const {PORTAL_PAGES,PORTAL_SECTIONS,portalCodexUrl,gameServers,selectedPlayServer,officialCodexAccountUrl,readCodexMode}=load('src/portalModel.ts',id=>{assert.equal(id,'./defaults');return defaults});
+const {PORTAL_PAGES,PORTAL_SECTIONS,CODEX_PERSONAL_LINKS,portalCodexUrl,gameServers,selectedPlayServer,officialCodexAccountUrl,readCodexMode}=load('src/portalModel.ts',id=>{assert.equal(id,'./defaults');return defaults});
 test('all portal routes are unique same-origin GET navigation destinations and are never built from arbitrary input',()=>{
  const base=defaults.DEFAULT_CODEX;const seen=new Set();
  for(const sections of Object.values(PORTAL_SECTIONS))for(const section of sections)for(const link of section.links){
@@ -16,7 +16,7 @@ test('all portal routes are unique same-origin GET navigation destinations and a
    const url=new URL(link.external);assert.equal(url.protocol,'https:');assert.ok(!url.username&&!url.password);
   } else if(link.route){
    assert.ok(!seen.has(link.route));seen.add(link.route);
-   const url=new URL(portalCodexUrl(base,link.route));assert.equal(url.origin,new URL(base).origin);assert.ok(url.pathname.startsWith('/codex/'));
+   const url=new URL(portalCodexUrl(base,link.route));assert.equal(url.origin,new URL(base).origin);assert.ok(url.pathname.startsWith('/codex/')||url.pathname==='/mondes');
   }
  }
  assert.equal(portalCodexUrl(base,'quete/calendrier'),base+'quete/calendrier');
@@ -57,4 +57,22 @@ test('Codex account navigation only targets official HTTPS login/logout outside 
  assert.equal(readCodexMode(null),'integrated');
  assert.equal(readCodexMode('browser'),'browser');
  assert.equal(readCodexMode('bad'),'integrated');
+});
+
+test('worlds open the public catalogue; personal shortcuts use fixed official pages only',()=>{
+ const base=defaults.DEFAULT_CODEX;
+ assert.equal(portalCodexUrl(base,'/mondes'),'https://www.ravel.pathfinder2.fr/mondes');
+ assert.equal(portalCodexUrl(base,'monde/'),base);
+ assert.equal(portalCodexUrl(base,'/admin'),base);
+ assert.equal(portalCodexUrl(base,'//evil.example/'),base);
+ assert.equal(portalCodexUrl(base+'?view=custom','/mondes'),base+'?view=custom');
+ assert.equal(portalCodexUrl('https://custom.example/my-codex','/mondes'),'https://custom.example/my-codex');
+ assert.deepEqual(CODEX_PERSONAL_LINKS.map(link=>portalCodexUrl(base,link.route)),[
+  base+'mon-profil',base+'quete/mes-quetes',base+'quete/calendrier',base+'mon-profil/parametres'
+ ]);
+ const app=fs.readFileSync('src/main.tsx','utf8'),view=fs.readFileSync('src/Portal.tsx','utf8');
+ assert.match(view,/CODEX_PERSONAL_LINKS\.map/);
+ assert.match(view,/Connexion Codex/);
+ assert.match(app,/onConnect:officialAccount\?\(\)=>void openCodexAccount\('login'\):undefined/);
+ assert.match(app,/onClick=\{\(\)=>void openGameResource\(game.url\)\}/);
 });

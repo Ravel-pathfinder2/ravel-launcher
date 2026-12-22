@@ -30,8 +30,8 @@ export const PORTAL_SECTIONS: Partial<Record<PortalPage, PortalSection[]>> = {
   Codex: [
     {title:'Univers et communauté',links:[
       {title:'Le Codex',description:'Accéder à l’ensemble de la plateforme Ravel.',icon:'book'},
-      {title:'Mondes',description:'Explorez les mondes du jeu persistant.',icon:'globe',route:'monde/'},
-      {title:'Factions',description:'Retrouvez les organisations du monde partagé.',icon:'flag',route:'factions'},
+      {title:'Mondes',description:'Explorez les mondes du jeu persistant.',icon:'globe',route:'/mondes'},
+      {title:'Factions',description:'Retrouvez les organisations du monde partagé si le service est disponible.',icon:'flag',route:'factions'},
       {title:'PNJ',description:'Découvrez les personnages non joueurs.',icon:'users',route:'pnj'},
       {title:'Cimetière',description:'Retrouvez les personnages disparus.',icon:'shield',route:'cimetiere'},
     ]},
@@ -52,7 +52,21 @@ export const PORTAL_SECTIONS: Partial<Record<PortalPage, PortalSection[]>> = {
   ],
 };
 
-const knownRoutes = new Set(Object.values(PORTAL_SECTIONS).flatMap(sections=>sections.flatMap(section=>section.links.flatMap(link=>link.route?[link.route]:[]))));
+/** Personal shortcuts use pages already exposed by the Codex, not private API calls. */
+export const CODEX_PERSONAL_LINKS: readonly PortalLink[] = [
+  {title:'Mes personnages',description:'Ouvrir mon profil Codex.',icon:'users',route:'mon-profil'},
+  {title:'Mes quêtes',description:'Retrouver mes prochaines aventures.',icon:'bookmark',route:'quete/mes-quetes'},
+  {title:'Calendrier',description:'Consulter les séances de Ravel.',icon:'calendar',route:'quete/calendrier'},
+  {title:'Mon compte',description:'Ouvrir les paramètres de mon compte Codex.',icon:'settings',route:'mon-profil/parametres'},
+];
+
+const knownRoutes = new Set([...Object.values(PORTAL_SECTIONS).flatMap(sections=>sections.flatMap(section=>section.links)),...CODEX_PERSONAL_LINKS].flatMap(link=>link.route?[link.route]:[]));
+
+function isOfficialCodexEntry(url:URL):boolean {
+  const official=new URL(DEFAULT_CODEX);
+  return url.origin===official.origin && !url.username && !url.password && !url.search && !url.hash
+    && url.pathname.replace(/\/$/,'')===official.pathname.replace(/\/$/,'');
+}
 
 /** Use only bundled paths on the official Codex. An alternate installation
  * may not have the same routes, so direct its user to the configured entry. */
@@ -61,7 +75,7 @@ export function portalCodexUrl(configured:string, route?:string):string | null {
     const url = new URL(configured);
     if(url.protocol!=='https:' || url.username || url.password) return null;
     const official = new URL(DEFAULT_CODEX);
-    if(!route || !knownRoutes.has(route) || url.origin!==official.origin || url.pathname.replace(/\/$/,'')!==official.pathname.replace(/\/$/,'')) return url.href;
+    if(!route || !knownRoutes.has(route) || !isOfficialCodexEntry(url)) return url.href;
     return new URL(route,official).href;
   } catch { return null; }
 }
@@ -84,9 +98,7 @@ export function readCodexMode(value:string|null):CodexMode {
 export function officialCodexAccountUrl(configured:string,action:'login'|'logout'):string|null {
   try {
     const url=new URL(configured), official=new URL(DEFAULT_CODEX);
-    if(url.origin!==official.origin || url.username || url.password || url.search || url.hash
-      || url.pathname.replace(/\/$/,'')!==official.pathname.replace(/\/$/,'')
-      || (action!=='login' && action!=='logout')) return null;
+    if(!isOfficialCodexEntry(url) || (action!=='login' && action!=='logout')) return null;
     return new URL('/'+action,official.origin).href;
   } catch { return null; }
 }
