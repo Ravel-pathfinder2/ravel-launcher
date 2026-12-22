@@ -48,7 +48,7 @@ Pour la distribution Windows, l'installation est proposée seulement si un manif
 
 ## Activation par le mainteneur (une seule fois)
 
-Le code et la chaîne de packaging Windows sont préparés, sans clé de production. Tant que `plugins.updater.pubkey` est vide, seul le téléchargement manuel des préversions est possible et le pipeline refuse les tags stables. Aucune clé privée ne doit être générée dans un chat ou un environnement partagé.
+Le code et la chaîne de packaging Windows sont préparés ; la clé publique de production est intégrée dans `plugins.updater.pubkey`. Les secrets GitHub Actions correspondants et un test réel de mise à jour signée restent à vérifier. Le pipeline refuse les tags stables si la clé publique est absente. Aucune clé privée ne doit être générée dans un chat ou un environnement partagé.
 
 1. Sur un PC de confiance avec Node.js, générer la paire Tauri en dehors du dépôt :
 

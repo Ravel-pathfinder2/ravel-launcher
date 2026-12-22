@@ -53,6 +53,14 @@ test('native updater is version-bound and cannot interrupt any integrated sessio
   assert.match(native, /uninstall\.exe/);
   const config = JSON.parse(read('src-tauri/tauri.conf.json'));
   assert.equal(config.plugins.updater.requireSignedVersion, true);
+  // A production public key is safe to embed; never accept an empty or private key.
+  const key = Buffer.from(config.plugins.updater.pubkey, 'base64').toString('utf8').trim().split(/\r?\n/);
+  assert.match(key[0], /^untrusted comment: minisign public key: [0-9A-F]{16}$/);
+  assert.equal(key.length, 2);
+  const bytes = Buffer.from(key[1], 'base64');
+  assert.equal(bytes.length, 42);
+  assert.equal(bytes.subarray(0, 2).toString('ascii'), 'Ed');
+  assert.equal(Buffer.from(bytes.subarray(2, 10)).reverse().toString('hex').toUpperCase(), key[0].split(': ').at(-1));
   assert.deepEqual(config.plugins.updater.endpoints, []);
   assert.doesNotMatch(read('src-tauri/capabilities/main.json'), /updater:/);
 });
