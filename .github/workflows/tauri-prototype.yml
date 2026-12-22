@@ -6,8 +6,12 @@ on:
         description: 'Conserver les packages Windows pendant 24 h (compatibilité)'
         type: boolean
         default: false
+      validate_unix:
+        description: 'Validation facultative macOS/Linux (Apple Silicon compilé depuis Intel, sans distribution)'
+        type: boolean
+        default: false
       upload_distribution:
-        description: 'Conserver tous les packages Windows, macOS et Linux pendant 24 h'
+        description: 'Conserver tous les packages Windows, macOS et Linux pendant 24 h (validation native complète)'
         type: boolean
         default: false
   workflow_call:
@@ -119,18 +123,20 @@ jobs:
           if-no-files-found: error
 
   unix:
-    # Budget Ravel : pas de runner GitHub Actions tant que le dépôt est privé.
-    if: ${{ toJSON(github.event.repository.private) == 'false' }}
+    # Windows-first : aucun runner Unix sur une PR ou un push de développement ordinaire.
+    # Les validations Unix sont explicites ; le workflow de distribution existant demande
+    # upload_distribution=true et conserve ainsi tous ses contrôles natifs.
+    if: ${{ toJSON(github.event.repository.private) == 'false' && (inputs.upload_distribution == true || (github.event_name == 'workflow_dispatch' && inputs.validate_unix == true)) }}
     name: ${{ matrix.label }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          # PR-only cross-compilation avoids the saturated hosted ARM64 queue.
-          # Distribution requests and all non-PR runs always use the native host.
-          - runner: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26' }}
-            label: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'macOS arm64 (cross-compile)' || 'macOS arm64' }}
-            mode: ${{ github.event_name == 'pull_request' && inputs.upload_distribution != true && 'cross' || 'native' }}
+          # Optional validation cross-compiles on Intel to avoid the saturated ARM64 queue.
+          # Distribution requests always use the native host.
+          - runner: ${{ inputs.upload_distribution != true && 'macos-15-intel' || 'macos-26' }}
+            label: ${{ inputs.upload_distribution != true && 'macOS arm64 (cross-compile)' || 'macOS arm64' }}
+            mode: ${{ inputs.upload_distribution != true && 'cross' || 'native' }}
             arch: arm64
             os: macos
             target: aarch64-apple-darwin
@@ -209,7 +215,7 @@ jobs:
           size=$(wc -c "${files[@]}" | tail -1 | awk '{ print $1 }')
           test "$size" -gt 0 && test "$size" -le 209715200
       - uses: actions/upload-artifact@v4
-        if: matrix.mode == 'native' && ((github.event_name == 'push' && github.ref == 'refs/heads/dev') || ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true))
+        if: matrix.mode == 'native' && ((github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))) && inputs.upload_distribution == true)
         with:
           name: Ravel-Launcher-Tauri-${{ matrix.os }}-${{ matrix.arch }}
           retention-days: 1
