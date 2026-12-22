@@ -32,3 +32,7 @@ Manually verify in an actual desktop build:
 - No alteration to CODEXV1, permission checks or native webview policies.
 
 A local compilation and automated tests do not replace these manual native visual checks.
+
+## Ravel Connected — service destinations
+
+The home page provides direct links to personal characters, quests, calendar and account settings. The public Worlds catalogue is opened at `/mondes` (the separate management area is not linked). Fixed root paths are allowed only when explicitly bundled and only for the exact official Codex entry. Personalized instances retain their configured entry point. Pages display the chosen opening mode and a browser login action for the official Codex. The integrated Codex toolbar can open its original destination in the system browser to recover from blocked external navigation, without changing its isolated session. No API data is retrieved and no authentication status is inferred from opening a link.

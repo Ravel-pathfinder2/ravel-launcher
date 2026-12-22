@@ -48,3 +48,7 @@ Après l'animation de lancement, un premier écran demande l'identification Disc
 Un mode invité explicite permet de jouer sans compte, conformément au périmètre initial. Le choix de fin de parcours est une préférence locale non secrète, et ne vaut jamais preuve d'identité ; la vérification native peut être renouvelée depuis Profil. Sur une installation déjà associée, l'identité est vérifiée au démarrage avant de proposer l'étape Codex. Un profil connecté affiche son nom et éventuellement son avatar dans la navigation, uniquement après confirmation par Discord.
 
 Validation : premier lancement vierge, session enregistrée valide/non valide, annulation et refus Discord, parcours Codex ouvert/refusé, choix invité, redémarrage, erreur navigateur, instance personnalisée, accès Foundry indépendant et absence de transfert de session.
+
+## Navigation contextualisée
+
+Le portail propose des accès directs à Mon profil, Mes quêtes, Calendrier et Paramètres du compte ; les pages utilisent toujours les droits et la session du Codex. Les mondes publics sont accessibles sans passer par l'espace de gestion. En cas de redirection bloquée dans la vue intégrée, l'entrée peut être ouverte dans le navigateur. Statut de session Codex non vérifié : l'ouverture d'une page de connexion ne constitue pas un SSO. Une connexion unique nécessiterait un contrat d'identité et d'échange de session explicitement autorisé par le Codex ; aucune clé d'intégration ni aucun cookie n'est réutilisé par le launcher.
