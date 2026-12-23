@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const {createManifest, PLATFORMS} = require('../scripts/create-update-manifest.cjs');
+const { CANONICAL_REPOSITORY, TRANSITION_REPOSITORY } = require('../scripts/repository.cjs');
 const read = p => fs.readFileSync(p, 'utf8');
 
 test('version lookup is native and accepts no URL from the UI', () => {
@@ -13,7 +14,7 @@ test('version lookup is native and accepts no URL from the UI', () => {
   assert.match(app, /async fn check_updates[\s\S]*?authorized\(&caller\)\?[\s\S]*?if playing[\s\S]*?release_check::check_for_update\(\)\.await/);
   assert.match(bridge, /checkUpdates:\(\)=>invoke<UpdateOffer\|null>\('check_updates'\)/);
   const native = read('src-tauri/src/release_check.rs');
-  assert.match(native, /https:\/\/api\.github\.com\/repos\/Saurusius\/ravel-launcher\/releases\?per_page=30/);
+  assert.match(native, /https:\/\/api\.github\.com\/repos\/", env!\("RAVEL_REPOSITORY"\), "\/releases\?per_page=30/);
   assert.match(native, /redirect\(reqwest::redirect::Policy::none\(\)\)/);
   assert.match(native, /RESPONSE_LIMIT\.saturating_sub\(body\.len\(\)\)/);
   assert.match(native, /env!\("CARGO_PKG_VERSION"\)/);
@@ -30,7 +31,7 @@ test('portal checks automatically, never installs without a click and confirmati
   assert.match(ui, /onClick=\{\(\) => void install\(\)\}/);
   assert.match(ui, /window\.confirm\([\s\S]*?await installUpdate\(state\.offer\.version\)/);
   assert.match(ui, /onClick=\{\(\) => void openReleases\(\)\}/);
-  assert.match(ui, /const RELEASE_PAGE = 'https:\/\/github\.com\/Saurusius\/ravel-launcher\/releases'/);
+  assert.match(ui, /const RELEASE_PAGE = `https:\/\/github\.com\/\$\{__RAVEL_REPOSITORY__\}\/releases`/);
   assert.match(ui, /await openReleasePage\(RELEASE_PAGE\)/);
   assert.doesNotMatch(ui, /fetch\(|downloadAndInstall|relaunch\(/);
 });
@@ -76,11 +77,13 @@ test('manifest uses only the Windows x64 NSIS asset and refuses missing or misma
       fs.writeFileSync(file, 'fixture');
       fs.writeFileSync(file + '.sig', fixture(version));
     }
-    const manifest = createManifest(dir, version);
+    const manifest = createManifest(dir, version, CANONICAL_REPOSITORY);
     assert.equal(manifest.version, version);
     assert.deepEqual(Object.keys(PLATFORMS), ['windows-x86_64']);
     assert.deepEqual(Object.keys(manifest.platforms), ['windows-x86_64']);
-    assert.equal(manifest.platforms['windows-x86_64'].url, 'https://github.com/Saurusius/ravel-launcher/releases/download/v' + version + '/Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
+    assert.equal(manifest.platforms['windows-x86_64'].url, 'https://github.com/' + CANONICAL_REPOSITORY + '/releases/download/v' + version + '/Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
+    const transition = createManifest(dir, version, TRANSITION_REPOSITORY);
+    assert.equal(transition.platforms['windows-x86_64'].url, 'https://github.com/' + TRANSITION_REPOSITORY + '/releases/download/v' + version + '/Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
     const asset = path.join(dir, 'Ravel-Launcher-Tauri-' + version + '-windows-x64-setup.exe');
     fs.unlinkSync(asset + '.sig');
     assert.throws(() => createManifest(dir, version));

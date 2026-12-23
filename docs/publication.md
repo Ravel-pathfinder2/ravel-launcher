@@ -16,6 +16,8 @@ Le nouveau dépôt est public depuis le 21 décembre 2026 ; le dépôt d'archive
 
 ## Gouvernance
 
+- [ ] Transférer le dépôt public vers l’organisation Ravel et exécuter la [recette de migration](repository-transfer.md), sans modifier CODEXV1.
+
 - [ ] Activer les règles de protection disponibles sans frais supplémentaires sur `main` et `dev` : PR obligatoire, empêcher force push et suppression, limiter les bypass, exiger des vérifications qui s'exécutent réellement. Ne pas imposer de revue impossible en situation de mainteneur unique ; prévoir une revue externe lorsque des mainteneurs indépendants sont disponibles.
 - [ ] Vérifier que les permissions d'écriture restent réservées aux mainteneurs autorisés. Les contributions externes passent par une branche/fork et une PR.
 - [ ] Vérifier les permissions Actions : lecture par défaut ; écriture des releases seulement pour le job de publication ; pas de secret exposé aux PR externes.

@@ -1,8 +1,8 @@
 //! Bounded official media from fixed public HTTPS files. No user-supplied URL.
 use serde::{Deserialize, Serialize};
-const MANIFEST_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-theme.json";
-const MOTION_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-portal-motion.mp4";
-const MUSIC_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-portal-music.mp3";
+const MANIFEST_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/public/ravel-theme.json");
+const MOTION_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/public/ravel-portal-motion.mp4");
+const MUSIC_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/public/ravel-portal-music.mp3");
 const MANIFEST_LIMIT: usize = 4096;
 const MOTION_LIMIT: usize = 8 * 1024 * 1024;
 const MUSIC_LIMIT: usize = 5 * 1024 * 1024;

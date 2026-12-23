@@ -1,5 +1,5 @@
 //! Read-only public operational notices. No OAuth, server credentials or configurable URL.
-const FEED_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/announcements/maintenance.json";
+const FEED_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/announcements/maintenance.json");
 const RESPONSE_LIMIT: usize = 32 * 1024;
 const UNAVAILABLE: &str = "Annonces de maintenance indisponibles.";
 

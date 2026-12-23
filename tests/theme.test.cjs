@@ -36,8 +36,8 @@ test('official images use one guarded, bounded HTTPS source without opening webv
  const csp=JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json')).app.security.csp;
  assert.match(native,/fn fetch_official_theme\(caller: tauri::webview::Webview, current: State<'_, CurrentView>\)/);
  assert.match(native,/authorized\(&caller\)\?;[\s\S]*?official_theme::fetch_theme\(\).await/);
- assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-portal\.webp/);
- assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-theme\.json/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/", env!\("RAVEL_REPOSITORY"\), "\/dev\/public\/ravel-portal\.webp/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/", env!\("RAVEL_REPOSITORY"\), "\/dev\/public\/ravel-theme\.json/);
  assert.match(worker,/COPY_LIMIT\.saturating_sub\(body\.len\(\)\)/);
  assert.match(worker,/\.https_only\(true\)/);
  assert.match(worker,/redirect\(reqwest::redirect::Policy::none\(\)\)/);

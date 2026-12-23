@@ -39,7 +39,7 @@ test('maintenance uses bounded HTTPS to one fixed public source and a guarded co
  const bridge=fs.readFileSync('src/tauri-entry.ts','utf8');
  assert.match(native,/fn fetch_maintenance\(caller: tauri::webview::Webview, current: State<'_, CurrentView>\)/);
  assert.match(native,/authorized\(&caller\)\?;[\s\S]*?maintenance::fetch_feed\(\).await/);
- assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/announcements\/maintenance\.json/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/", env!\("RAVEL_REPOSITORY"\), "\/dev\/announcements\/maintenance\.json/);
  assert.match(worker,/\.https_only\(true\)/);
  assert.match(worker,/redirect\(reqwest::redirect::Policy::none\(\)\)/);
  assert.match(worker,/RESPONSE_LIMIT\.saturating_sub\(body\.len\(\)\)/);

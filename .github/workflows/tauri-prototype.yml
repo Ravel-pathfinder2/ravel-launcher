@@ -34,6 +34,9 @@ on:
     branches: [dev]
     paths:
       - 'package.json'
+      - 'config/repositories.txt'
+      - 'scripts/repository.cjs'
+      - 'src-tauri/build.rs'
       - 'src-tauri/tauri*.conf.json'
       - 'scripts/package-tauri-*.sh'
       - 'scripts/package-tauri-*.ps1'
@@ -43,6 +46,7 @@ on:
     branches: [dev]
     paths:
       - 'src-tauri/**'
+      - 'config/repositories.txt'
       - 'src/**'
       - 'tauri.html'
       - 'vite.tauri.config.ts'

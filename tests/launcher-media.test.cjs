@@ -34,8 +34,8 @@ test('native media stays restricted to the launcher, without arbitrary network o
   assert.match(handler,/authorized\(&caller\)\?/);
   assert.match(handler,/current\.0\.lock\(\)[\s\S]*?\.is_some\(\)/);
  }
- assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-portal-motion\.mp4/);
- assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/Saurusius\/ravel-launcher\/dev\/public\/ravel-portal-music\.mp3/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/", env!\("RAVEL_REPOSITORY"\), "\/dev\/public\/ravel-portal-motion\.mp4/);
+ assert.match(worker,/https:\/\/raw\.githubusercontent\.com\/", env!\("RAVEL_REPOSITORY"\), "\/dev\/public\/ravel-portal-music\.mp3/);
  assert.match(worker,/\.https_only\(true\)/);
  assert.match(worker,/redirect\(reqwest::redirect::Policy::none\(\)\)/);
  assert.match(worker,/limit\.saturating_sub\(body\.len\(\)\)/);

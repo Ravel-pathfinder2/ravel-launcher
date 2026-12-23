@@ -1,8 +1,8 @@
 //! Fixed public static WebP and plain-text JSON caption. No configurable destinations or credentials.
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 
-const THEME_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-portal.webp";
-const COPY_URL: &str = "https://raw.githubusercontent.com/Saurusius/ravel-launcher/dev/public/ravel-theme.json";
+const THEME_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/public/ravel-portal.webp");
+const COPY_URL: &str = concat!("https://raw.githubusercontent.com/", env!("RAVEL_REPOSITORY"), "/dev/public/ravel-theme.json");
 const RESPONSE_LIMIT: usize = 300_000;
 const COPY_LIMIT: usize = 4096;
 const MAX_WIDTH: u32 = 2560;

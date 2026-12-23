@@ -9,7 +9,7 @@ La palette officielle pourpre et les réglages de navigation/animations restent 
 
 ## Administration — aide-mémoire des fichiers
 
-Tout se passe dans le [dossier `public/` du dépôt sur la branche `dev`](https://github.com/Saurusius/ravel-launcher/tree/dev/public). Ne rien déposer dans CODEXV1.
+Tout se passe dans le [dossier `public/` du dépôt sur la branche `dev`](https://github.com/Ravel-pathfinder2/ravel-launcher/tree/dev/public). Ne rien déposer dans CODEXV1.
 
 | Élément | Nom exact dans `public/` | Format / dimensions conseillés | Limite acceptée |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Tout se passe dans le [dossier `public/` du dépôt sur la branche `dev`](https:
 
 1. Préparer les fichiers dans les formats ci-dessus ; garder les noms exacts, sans suffixe ni double extension.
 2. Sur GitHub, créer une branche à partir de `dev`. Dans son dossier `public/`, utiliser **Add file → Upload files** pour déposer les fichiers ; un fichier de même nom remplace l'ancien. Valider les changements sur cette branche.
-3. Éditer [`ravel-theme.json`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-theme.json) sur cette même branche : conserver les champs `title` et `subtitle` ainsi que la révision du média qui ne change pas. Pour activer ou remplacer une musique, mettre par exemple `"music": "hiver-1"` ; pour un fond animé, renseigner `motion`. Utiliser une nouvelle révision à chaque changement de fichier MP3/MP4 (par exemple `hiver-2`).
+3. Éditer [`ravel-theme.json`](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/public/ravel-theme.json) sur cette même branche : conserver les champs `title` et `subtitle` ainsi que la révision du média qui ne change pas. Pour activer ou remplacer une musique, mettre par exemple `"music": "hiver-1"` ; pour un fond animé, renseigner `motion`. Utiliser une nouvelle révision à chaque changement de fichier MP3/MP4 (par exemple `hiver-2`).
 4. Ouvrir **une seule pull request vers `dev`** contenant les fichiers et leurs révisions, attendre les tests verts, puis fusionner. Un média activé sans son fichier correspondant fait échouer la compilation.
 5. Pour vérifier, fermer les vues de jeu/Codex et relancer un launcher compatible. La bannière et les médias sont lus depuis `dev` au prochain rafraîchissement, sans réinstallation ; les caches GitHub peuvent retarder la diffusion.
 
@@ -44,8 +44,8 @@ La valeur `null` désactive le média correspondant ; elle ne représente pas un
 ## Administration — changer le fond ou le texte Ravel
 
 1. Pour changer le fond, préparer une **image WebP statique**, au format paysage (idéalement 1800 × 750, maximum 2560 × 1440), de moins de 300 000 octets.
-2. Si vous changez le fond, remplacer le fichier existant [`public/ravel-portal.webp`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-portal.webp) dans une branche dédiée, en conservant exactement le nom et le format.
-3. Pour modifier le texte, éditer [`public/ravel-theme.json`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-theme.json), avec ou sans changement d'image. Ouvrir une PR vers `dev`, vérifier les contrôles, puis fusionner après validation. Les droits de modification restent ceux du dépôt GitHub protégé.
+2. Si vous changez le fond, remplacer le fichier existant [`public/ravel-portal.webp`](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/public/ravel-portal.webp) dans une branche dédiée, en conservant exactement le nom et le format.
+3. Pour modifier le texte, éditer [`public/ravel-theme.json`](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/public/ravel-theme.json), avec ou sans changement d'image. Ouvrir une PR vers `dev`, vérifier les contrôles, puis fusionner après validation. Les droits de modification restent ceux du dépôt GitHub protégé.
 4. Les clients compatibles lisent ces deux fichiers publics en mode officiel, sans réinstallation à la prochaine actualisation. L'image et le texte sont conservés ensemble dans le cache local après validation ; les caches GitHub peuvent temporairement retarder leur diffusion.
 
 Exemple des deux champs de texte à modifier (conserver également les champs `motion` et `music` du fichier existant) :
@@ -63,7 +63,7 @@ Aucun nouvel hébergement ni bot Discord, aucune modification de CODEXV1. N'util
 
 ## Médias officiels facultatifs
 
-Dans le même [fichier `public/ravel-theme.json`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-theme.json), les deux nouvelles propriétés `motion` et `music` sont désactivées (`null`) par défaut. Pour les activer :
+Dans le même [fichier `public/ravel-theme.json`](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/public/ravel-theme.json), les deux nouvelles propriétés `motion` et `music` sont désactivées (`null`) par défaut. Pour les activer :
 
 | Média | Fichier à déposer dans `public/` | Format conseillé | Taille maximale |
 |---|---|---|---|
