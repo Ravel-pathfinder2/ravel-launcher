@@ -2,12 +2,13 @@
 // Unix packaging remains experimental; expand this allowlist only when those releases are supported.
 const fs = require('node:fs');
 const path = require('node:path');
+const { buildRepository } = require('./repository.cjs');
 const PLATFORMS = Object.freeze({
   'windows-x86_64': 'windows-x64-setup.exe',
 });
-function createManifest(directory, version) {
+function createManifest(directory, version, repository) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error('Invalid release version');
-  const root = 'https://github.com/Saurusius/ravel-launcher/releases/download/v' + version;
+  const root = 'https://github.com/' + buildRepository(repository) + '/releases/download/v' + version;
   const platforms = {};
   for (const [platform, suffix] of Object.entries(PLATFORMS)) {
     const name = 'Ravel-Launcher-Tauri-' + version + '-' + suffix;

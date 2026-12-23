@@ -2,7 +2,7 @@
 use semver::Version;
 use serde::Deserialize;
 
-const RELEASES_API: &str = "https://api.github.com/repos/Saurusius/ravel-launcher/releases?per_page=30";
+const RELEASES_API: &str = concat!("https://api.github.com/repos/", env!("RAVEL_REPOSITORY"), "/releases?per_page=30");
 const RESPONSE_LIMIT: usize = 2 * 1024 * 1024;
 const UNAVAILABLE: &str = "Impossible de consulter les versions officielles pour le moment.";
 

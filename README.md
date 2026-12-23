@@ -86,14 +86,14 @@ Ravel Status centralise six services : le site web public, le Codex, le hub de p
 
 ### Administrer la bannière et la musique
 
-Les ressources officielles se déposent dans [`public/` sur `dev`](https://github.com/Saurusius/ravel-launcher/tree/dev/public), sur une branche dédiée à fusionner par PR.
+Les ressources officielles se déposent dans [`public/` sur `dev`](https://github.com/Ravel-pathfinder2/ravel-launcher/tree/dev/public), sur une branche dédiée à fusionner par PR.
 
 | Ressource | Fichier à ajouter/remplacer | Format et limite |
 | --- | --- | --- |
 | Bannière d'accueil | `public/ravel-portal.webp` | WebP statique, idéalement 1800 × 750 px ; 300 000 octets, max. 2560 × 1440 px |
 | Fond animé | `public/ravel-portal-motion.mp4` | MP4 H.264 sans audio conseillé ; 8 Mio |
 | Musique | `public/ravel-portal-music.mp3` | MP3 stéréo, 96–128 kbit/s conseillés ; 5 Mio |
-| Texte et activation des médias | [`public/ravel-theme.json`](https://github.com/Saurusius/ravel-launcher/blob/dev/public/ravel-theme.json) | JSON UTF-8 ; renseigner une nouvelle révision `music`/`motion` pour activer ou remplacer le média, `null` pour désactiver |
+| Texte et activation des médias | [`public/ravel-theme.json`](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/public/ravel-theme.json) | JSON UTF-8 ; renseigner une nouvelle révision `music`/`motion` pour activer ou remplacer le média, `null` pour désactiver |
 
 Le changement est diffusé automatiquement aux clients compatibles à la prochaine actualisation, sans réinstallation ni changement de version logicielle. La musique doit être activée dans le JSON : le dépôt du MP3 seul ne suffit pas. Le mode Navigation compacte affiche uniquement les icônes de la barre latérale, avec intitulés au survol. Voir le [mode d'emploi complet, avec exemple de JSON](docs/launcher-themes.md).
 
@@ -105,13 +105,17 @@ Le changement est diffusé automatiquement aux clients compatibles à la prochai
 - Sessions Codex et Foundry isolées ; effacement sélectif des données web locales avec avertissement de reconnexion.
 - Aucun envoi automatique du rapport de diagnostic ; aucun chargement automatique de catalogue de ressources distant.
 
+## Migration vers l’organisation Ravel
+
+Le dépôt de destination est `Ravel-pathfinder2/ravel-launcher`. Les compilations de test GitHub réalisées avant le transfert utilisent encore le dépôt personnel ; une nouvelle compilation dans l’organisation sera nécessaire après le transfert. Voir la [recette de migration](docs/repository-transfer.md).
+
 ## Télécharger et tester
 
 **Bêta Windows x64 en préparation : version de test, non stable.** La signature de l'updater ne remplace pas Authenticode ; les avertissements Windows restent possibles.
 
 ### Canal officiel : GitHub Releases
 
-Consulter les [releases GitHub](https://github.com/Saurusius/ravel-launcher/releases). Le chantier 0.3.0 prépare une distribution Windows x64 : EXE portable à lancer directement, installateur NSIS et ZIP facultatif. Chaque paquet dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur Windows avant publication. WebView2 Runtime est requis et les exécutables ne sont pas signés Authenticode. Les paquets DMG et AppImage restent expérimentaux, hors release. La recherche automatique est intégrée ; la clé publique de production est configurée ; l’installation signée nécessite des secrets de signature GitHub Actions correspondants et une validation Windows.
+Consulter les [releases GitHub](https://github.com/Ravel-pathfinder2/ravel-launcher/releases). Le chantier 0.3.0 prépare une distribution Windows x64 : EXE portable à lancer directement, installateur NSIS et ZIP facultatif. Chaque paquet dispose d'une empreinte SHA-256. Les paquets et le mode jeu doivent être testés sur Windows avant publication. WebView2 Runtime est requis et les exécutables ne sont pas signés Authenticode. Les paquets DMG et AppImage restent expérimentaux, hors release. La recherche automatique est intégrée ; la clé publique de production est configurée ; l’installation signée nécessite des secrets de signature GitHub Actions correspondants et une validation Windows.
 
 Le dépôt de publication est public. Les binaires officiels sont disponibles sur GitHub Releases uniquement après publication volontaire ; les artefacts de CI sont temporaires et ne remplacent pas une release.
 
@@ -127,7 +131,7 @@ Les versions sont distribuées uniquement après validation d'un commit et publi
 Le portail vérifie les publications GitHub officielles au démarrage puis toutes les six heures, hors partie. **Paramètres → Mises à jour** permet aussi une recherche manuelle. Le canal stable exclut les préversions. Une installation requiert la confirmation du joueur, une version plus récente et une signature Tauri liée à cette version. Une session intégrée ouverte, même masquée, bloque l'installation. L'EXE/ZIP portable conserve le téléchargement manuel. L'installation signée via NSIS Windows x64 nécessite une release signée avec la clé correspondante à la clé publique configurée ; voir le [guide d'activation](docs/windows-installer.md).
 
 
-Le workflow [Ravel Launcher — Windows Release](https://github.com/Saurusius/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release Windows x64 uniquement, pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. Il ne lance pas les jobs Unix ; il refuse un tag stable sans clé publique d'updater. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets Windows de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande ; après la [PR #28](https://github.com/Saurusius/ravel-launcher/pull/28), les validations Unix sont uniquement déclenchées explicitement. Voir le [guide des releases](docs/releases.md).
+Le workflow [Ravel Launcher — Windows Release](https://github.com/Ravel-pathfinder2/ravel-launcher/actions/workflows/windows-portable.yml) produit un brouillon GitHub Release Windows x64 uniquement, pour un tag correspondant à la version du code sur `main`, après validation, compilation et vérification des empreintes. Il ne lance pas les jobs Unix ; il refuse un tag stable sans clé publique d'updater. La publication reste manuelle. Le workflow [Tauri Rust desktop](https://github.com/Ravel-pathfinder2/ravel-launcher/actions/workflows/tauri-prototype.yml) conserve les paquets Windows de test pendant 24 h lors d'une fusion touchant la préparation de distribution sur `dev`, ou sur demande ; après la [PR #28](https://github.com/Ravel-pathfinder2/ravel-launcher/pull/28), les validations Unix sont uniquement déclenchées explicitement. Voir le [guide des releases](docs/releases.md).
 
 Tauri 2 / Rust est l’unique moteur du launcher. L’ancien environnement Electron, ses scripts et ses dépendances ne sont plus distribués ni maintenus.
 
@@ -218,7 +222,7 @@ Branches : `main` pour la stabilité, `dev` pour l'intégration, branches dédi�
 - [Guide de contribution](CONTRIBUTING.md)
 - [Sécurité](SECURITY.md)
 - [Guide des releases](docs/releases.md)
-- [Installateur Windows et mises à jour (branche dev)](https://github.com/Saurusius/ravel-launcher/blob/dev/docs/windows-installer.md)
+- [Installateur Windows et mises à jour (branche dev)](https://github.com/Ravel-pathfinder2/ravel-launcher/blob/dev/docs/windows-installer.md)
 - [Choix et migration Tauri](docs/tauri-prototype.md)
 - [Validation desktop](docs/desktop-validation.md)
 - [Stockage sécurisé](docs/secure-storage.md)

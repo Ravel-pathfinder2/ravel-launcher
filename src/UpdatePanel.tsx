@@ -1,7 +1,8 @@
 import React from 'react';
 import { LAUNCHER_VERSION } from './diagnostics';
 
-const RELEASE_PAGE = 'https://github.com/Saurusius/ravel-launcher/releases';
+declare const __RAVEL_REPOSITORY__: string;
+const RELEASE_PAGE = `https://github.com/${__RAVEL_REPOSITORY__}/releases`;
 const CHECK_INTERVAL = 6 * 60 * 60 * 1000;
 export type UpdateOffer = { version: string; installable: boolean; reason: string | null };
 type State = { kind: 'idle' | 'checking' | 'none' | 'error' } | { kind: 'available'; offer: UpdateOffer };

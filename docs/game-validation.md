@@ -4,7 +4,7 @@ Cette recette doit être exécutée sur Windows x64 avec WebView2 et un compte F
 
 ## Récupérer le build de test
 
-Après fusion d'une PR modifiant la distribution dans `dev`, le workflow [Tauri Rust desktop](https://github.com/Saurusius/ravel-launcher/actions/workflows/tauri-prototype.yml) se déclenche automatiquement. Sinon, le lancer manuellement sur `dev` avec `upload_distribution`. Attendre la réussite du job Windows et télécharger l'artefact `Ravel-Launcher-Tauri-Windows-x64` (24 heures). Ce build doit correspondre au commit de la PR fusionnée.
+Après fusion d'une PR modifiant la distribution dans `dev`, le workflow [Tauri Rust desktop](https://github.com/Ravel-pathfinder2/ravel-launcher/actions/workflows/tauri-prototype.yml) se déclenche automatiquement. Sinon, le lancer manuellement sur `dev` avec `upload_distribution`. Attendre la réussite du job Windows et télécharger l'artefact `Ravel-Launcher-Tauri-Windows-x64` (24 heures). Ce build doit correspondre au commit de la PR fusionnée.
 
 Comparer chaque empreinte du fichier voulu à la sortie de :
 

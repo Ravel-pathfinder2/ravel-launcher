@@ -1,5 +1,7 @@
 import {defineConfig} from 'vite';
 import {readFileSync,statSync} from 'node:fs';
+import {createRequire} from 'node:module';
+const {buildRepository}=createRequire(import.meta.url)('./scripts/repository.cjs') as {buildRepository:()=>string};
 
 // A release can carry its official soundtrack locally, ready during the logo intro.
 // Public remote revisions that are not in the installed bundle use the bounded native fetch.
@@ -13,4 +15,4 @@ for(const [kind,file,limit] of [['motion','ravel-portal-motion.mp4',8*1024*1024]
  const asset=statSync(new URL(file,folder));
  if(!asset.isFile()||asset.size<=0||asset.size>limit)throw Error('Média absent ou hors limite : '+file);
 }
-export default defineConfig({define:{__RAVEL_BUNDLED_MEDIA__:JSON.stringify(media)},base:'./',build:{outDir:'tauri-dist',rollupOptions:{input:'tauri.html'},emptyOutDir:true}});
+export default defineConfig({define:{__RAVEL_REPOSITORY__:JSON.stringify(buildRepository()),__RAVEL_BUNDLED_MEDIA__:JSON.stringify(media)},base:'./',build:{outDir:'tauri-dist',rollupOptions:{input:'tauri.html'},emptyOutDir:true}});

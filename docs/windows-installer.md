@@ -59,7 +59,7 @@ Le code et la chaîne de packaging Windows sont préparés ; la clé publique de
 
 2. Choisir un mot de passe solide et conserver **la clé privée et son mot de passe dans une sauvegarde sécurisée hors du dépôt**. Ne jamais les partager par chat, courrier ou commit. La perte de la clé empêche de mettre à jour les clients qui lui font confiance.
 3. Copier exclusivement le contenu du fichier `ravel.key.pub` dans `src-tauri/tauri.conf.json`, champ `plugins.updater.pubkey`, via une PR.
-4. Dans [GitHub → Settings → Secrets and variables → Actions](https://github.com/Saurusius/ravel-launcher/settings/secrets/actions), créer les secrets de dépôt `TAURI_SIGNING_PRIVATE_KEY` (contenu de `ravel.key`) et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Seul le packaging d'un tag validé sur main les utilise.
+4. Dans [GitHub → Settings → Secrets and variables → Actions](https://github.com/Ravel-pathfinder2/ravel-launcher/settings/secrets/actions), créer les secrets de dépôt `TAURI_SIGNING_PRIVATE_KEY` (contenu de `ravel.key`) et `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. Seul le packaging d'un tag validé sur main les utilise.
 5. Publier une première version contenant la clé (installation initiale manuelle), puis tester une version supérieure avec une release de préversion. Le pipeline signe le setup NSIS Windows x64 et génère le manifeste statique `latest.json` avec la seule entrée `windows-x86_64`. Il vérifie la présence de la signature liée à la version et crée un brouillon ; la publication reste volontaire.
 
 ### Validation avant distribution

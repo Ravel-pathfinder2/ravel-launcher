@@ -4,7 +4,7 @@ use std::time::Duration;
 use tauri::AppHandle;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const RELEASE_ROOT: &str = "https://github.com/Saurusius/ravel-launcher/releases/download";
+const RELEASE_ROOT: &str = concat!("https://github.com/", env!("RAVEL_REPOSITORY"), "/releases/download");
 const FAILED: &str = "Mise à jour signée indisponible. Consultez les releases officielles.";
 
 #[derive(serde::Serialize)]
